@@ -913,6 +913,7 @@ async function ensureFolder() {
   return 'appDataFolder';
 }
 
+
 async function listFolder(folder) {
   const out = [];
   let pt = '';
@@ -923,6 +924,7 @@ async function listFolder(folder) {
     const j = await (
       await gfetch(
         API + '/files?q=' + q +
+        '&spaces=appDataFolder' +
         '&pageSize=1000&fields=nextPageToken,files(id,name,version)' +
         (pt ? '&pageToken=' + encodeURIComponent(pt) : '')
       )
