@@ -870,6 +870,7 @@ function schedSync() {
 
 /* ---------- Comunicazione con il Worker ---------- */
 
+
 async function gfetch(url, opt) {
   opt = opt || {};
 
@@ -888,12 +889,19 @@ async function gfetch(url, opt) {
 
   if (!r.ok) {
     let detail = '';
+
     try {
       const j = await r.clone().json();
-      detail = j.error || j.message || '';
+      const value = j.error ?? j.message ?? '';
+
+      detail = typeof value === 'string'
+        ? value
+        : JSON.stringify(value);
     } catch (e) {}
 
-    throw new Error(detail || 'Errore del servizio: ' + r.status);
+    throw new Error(
+      detail || 'Errore del servizio: ' + r.status
+    );
   }
 
   return r;
