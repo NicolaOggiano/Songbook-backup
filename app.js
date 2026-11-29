@@ -763,240 +763,657 @@ function concept(a) {
   return h('div', { class: 'conc' }, left, right);
 }
 
+
 /* ---------- Google Drive: accesso e sincronizzazione ---------- */
-const SCOPE = 'https://www.googleapis.com/auth/drive.file';
-const API = 'https://www.googleapis.com/drive/v3', UP = 'https://www.googleapis.com/upload/drive/v3';
+
+const WORKER = 'https://songbook-backend.oggiano-nicola07.workers.dev';
+const API = WORKER + '/api/drive/v3';
+const UP = WORKER + '/api/upload/drive/v3';
+const SESSION_KEY = 'songbook:session';
+
 const cidNow = () => S.cid || '';
-const G = { token: null, exp: 0, state: S.g && S.g.signed ? 'sync' : (cidNow() ? 'out' : 'off'), msg: '', busy: false, t: null, quiet: 0 };
-const LABEL = { sync: 'Sincronizzo…', ok: 'Sincronizzato', err: 'Errore' };
-const hashOf = o => { const t = JSON.stringify(o); let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0; return x + ':' + t.length; };
-const pack = a => { const r = Object.assign({}, a); delete r.sync; return r; };
-const tokenOk = () => !!(G.token && Date.now() < G.exp);
-const canSync = () => !!(S.g && S.g.signed && (tokenOk() || S.g.rt));
+
+const G = {
+  token: localStorage.getItem(SESSION_KEY) || null,
+  state: S.g && S.g.signed ? 'sync' : 'out',
+  msg: '',
+  busy: false,
+  t: null,
+  quiet: 0
+};
+
+const LABEL = {
+  sync: 'Sincronizzo…',
+  ok: 'Sincronizzato',
+  err: 'Errore'
+};
+
+const hashOf = o => {
+  const t = JSON.stringify(o);
+  let x = 5381;
+  for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) | 0;
+  return x + ':' + t.length;
+};
+
+const pack = a => {
+  const r = Object.assign({}, a);
+  delete r.sync;
+  return r;
+};
+
+const canSync = () => !!(S.g && S.g.signed && G.token);
 
 const GLOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
 function gBtn(big) {
-  const b = h('button', { class: 'gbtn ' + (big ? 'big' : 'sm'), 'aria-label': 'Accedi con Google', onclick: () => (cidNow() ? signIn() : openSync()) });
+  const b = h('button', {
+    class: 'gbtn ' + (big ? 'big' : 'sm'),
+    'aria-label': 'Accedi con Google',
+    onclick: signIn
+  });
   const ic = h('span', { style: 'display:inline-flex' });
   ic.innerHTML = GLOGO;
   b.append(ic, h('span', { class: 'gl' }, 'Accedi con Google'));
   return b;
 }
+
 function fillAuth(el) {
-  const on = !!(S.g && S.g.signed) && G.state !== 'out' && G.state !== 'off';
-  if (!on) { el.replaceChildren(gBtn(false)); return; }
-  el.replaceChildren(h('button', { class: 'ghost cloud', 'data-st': G.state, title: 'Google Drive: ' + LABEL[G.state], 'aria-label': 'Account Google e sincronizzazione', onclick: openSync },
-    h('span', { class: 'av' }, (S.g.email || '?')[0]), h('i', { class: 'cd' }), h('span', { class: 'lb' }, LABEL[G.state])));
+  const on = canSync() && G.state !== 'out' && G.state !== 'off';
+
+  if (!on) {
+    el.replaceChildren(gBtn(false));
+    return;
+  }
+
+  el.replaceChildren(
+    h('button', {
+      class: 'ghost cloud',
+      'data-st': G.state,
+      title: 'Google Drive: ' + LABEL[G.state],
+      'aria-label': 'Account Google e sincronizzazione',
+      onclick: openSync
+    },
+      h('span', { class: 'av' }, (S.g.email || '?')[0]),
+      h('i', { class: 'cd' }),
+      h('span', { class: 'lb' }, LABEL[G.state])
+    )
+  );
 }
-function authBtn() { const el = h('span', { class: 'auth' }); fillAuth(el); return el; }
+
+function authBtn() {
+  const el = h('span', { class: 'auth' });
+  fillAuth(el);
+  return el;
+}
+
 function loginScreen() {
   return h('div', { class: 'login' },
     h('span', { class: 'lg' }, 'S'),
     h('h1', {}, 'Songbook'),
     h('p', {}, 'Accedi per ritrovare album, testi e tracce su tutti i tuoi dispositivi.'),
-    gBtn(true),
-    h('button', { class: 'skip', onclick: () => { S.skip = true; render(); } }, 'Continua senza accedere'));
+    gBtn(true)
+  );
 }
+
 function setState(st, msg) {
-  G.state = st; G.msg = msg || '';
+  G.state = st;
+  G.msg = msg || '';
   document.querySelectorAll('.auth').forEach(fillAuth);
   if (G.redraw) G.redraw();
 }
+
 function schedSync() {
   if (G.busy || Date.now() < G.quiet || !canSync()) return;
-  clearTimeout(G.t); G.t = setTimeout(syncNow, 4000);
+  clearTimeout(G.t);
+  G.t = setTimeout(syncNow, 4000);
 }
+
+/* ---------- Comunicazione con il Worker ---------- */
 
 async function gfetch(url, opt) {
   opt = opt || {};
-  const r = await fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + G.token }, opt.headers || {}) }));
-  if (r.status === 401) { G.token = null; throw new Error('auth'); }
-  if (!r.ok) throw new Error('Drive ha risposto ' + r.status);
+
+  const headers = Object.assign(
+    { Authorization: 'Bearer ' + G.token },
+    opt.headers || {}
+  );
+
+  const r = await fetch(url, Object.assign({}, opt, { headers }));
+
+  if (r.status === 401) {
+    G.token = null;
+    localStorage.removeItem(SESSION_KEY);
+    throw new Error('auth');
+  }
+
+  if (!r.ok) {
+    let detail = '';
+    try {
+      const j = await r.clone().json();
+      detail = j.error || j.message || '';
+    } catch (e) {}
+
+    throw new Error(detail || 'Errore del servizio: ' + r.status);
+  }
+
   return r;
 }
+
+/* ---------- Spazio privato Google Drive ---------- */
+
 async function ensureFolder() {
-  if (S.g.folder) return S.g.folder;
-  const q = encodeURIComponent("name='Songbook' and mimeType='application/vnd.google-apps.folder' and trashed=false");
-  const j = await (await gfetch(API + '/files?q=' + q + '&orderBy=createdTime&fields=files(id)')).json();
-  let id = j.files[0] && j.files[0].id;
-  if (!id) id = (await (await gfetch(API + '/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Songbook', mimeType: 'application/vnd.google-apps.folder' }) })).json()).id;
-  S.g.folder = id;
-  return id;
+  return 'appDataFolder';
 }
+
 async function listFolder(folder) {
   const out = [];
   let pt = '';
+
   do {
     const q = encodeURIComponent("'" + folder + "' in parents and trashed=false");
-    const j = await (await gfetch(API + '/files?q=' + q + '&pageSize=1000&fields=nextPageToken,files(id,name,version)' + (pt ? '&pageToken=' + pt : ''))).json();
-    out.push(...j.files); pt = j.nextPageToken || '';
+
+    const j = await (
+      await gfetch(
+        API + '/files?q=' + q +
+        '&pageSize=1000&fields=nextPageToken,files(id,name,version)' +
+        (pt ? '&pageToken=' + encodeURIComponent(pt) : '')
+      )
+    ).json();
+
+    out.push(...(j.files || []));
+    pt = j.nextPageToken || '';
   } while (pt);
+
   return out;
 }
+
 async function putJson(name, obj, fid, folder) {
-  const meta = fid ? {} : { name, parents: [folder], mimeType: 'application/json' };
-  const body = '--sbnd\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(meta) + '\r\n--sbnd\r\nContent-Type: application/json\r\n\r\n' + JSON.stringify(obj) + '\r\n--sbnd--';
-  const r = await gfetch(UP + '/files' + (fid ? '/' + fid : '') + '?uploadType=multipart&fields=id,version', { method: fid ? 'PATCH' : 'POST', headers: { 'Content-Type': 'multipart/related; boundary=sbnd' }, body });
+  const meta = fid
+    ? {}
+    : {
+        name,
+        parents: [folder],
+        mimeType: 'application/json'
+      };
+
+  const body =
+    '--sbnd\r\n' +
+    'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+    JSON.stringify(meta) + '\r\n' +
+    '--sbnd\r\n' +
+    'Content-Type: application/json\r\n\r\n' +
+    JSON.stringify(obj) + '\r\n' +
+    '--sbnd--';
+
+  const r = await gfetch(
+    UP + '/files' +
+    (fid ? '/' + fid : '') +
+    '?uploadType=multipart&fields=id,version',
+    {
+      method: fid ? 'PATCH' : 'POST',
+      headers: {
+        'Content-Type': 'multipart/related; boundary=sbnd'
+      },
+      body
+    }
+  );
+
   return r.json();
 }
+
 async function putBlob(name, blob, folder) {
-  const init = await gfetch(UP + '/files?uploadType=resumable&fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': blob.type || 'application/octet-stream' }, body: JSON.stringify({ name, parents: [folder] }) });
-  const loc = init.headers.get('Location');
-  if (!loc) throw new Error('upload non avviato');
-  await gfetch(loc, { method: 'PUT', body: blob });
+  const meta = {
+    name,
+    parents: [folder]
+  };
+
+  const boundary = 'sbnd';
+
+  const body = new Blob([
+    '--' + boundary + '\r\n' +
+    'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+    JSON.stringify(meta) + '\r\n' +
+    '--' + boundary + '\r\n' +
+    'Content-Type: ' + (blob.type || 'application/octet-stream') + '\r\n\r\n',
+    blob,
+    '\r\n--' + boundary + '--'
+  ]);
+
+  await gfetch(
+    UP + '/files?uploadType=multipart&fields=id',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'multipart/related; boundary=' + boundary
+      },
+      body
+    }
+  );
 }
-const gjson = async f => (await gfetch(API + '/files/' + f.id + '?alt=media')).json();
-const gdel = f => gfetch(API + '/files/' + f, { method: 'DELETE' }).catch(() => {});
+
+const gjson = async f =>
+  (await gfetch(API + '/files/' + f.id + '?alt=media')).json();
+
+const gdel = f =>
+  gfetch(API + '/files/' + f, { method: 'DELETE' }).catch(() => {});
+
+/* ---------- Sincronizzazione album e file ---------- */
 
 async function syncNow() {
-  if (G.busy || !cidNow() || !(S.g && S.g.signed)) return;
-  G.busy = true; clearTimeout(G.t); setState('sync');
-  let applied = false, fails = 0;
-  const typing = id => { const e = document.activeElement; return S.album === id && !!(e && e.classList && e.classList.contains('ed')); };
+  if (G.busy || !cidNow() || !(S.g && S.g.signed && G.token)) return;
+
+  G.busy = true;
+  clearTimeout(G.t);
+  setState('sync');
+
+  let applied = false;
+  let fails = 0;
+
+  const typing = id => {
+    const e = document.activeElement;
+    return S.album === id &&
+      !!(e && e.classList && e.classList.contains('ed'));
+  };
+
   try {
-    if (!tokenOk()) await refresh();
     const folder = await ensureFolder();
     const files = await listFolder(folder);
     const byName = new Map(files.map(f => [f.name, f]));
     const seen = new Set();
+
     for (const f of files) {
       const m = /^album-(.+)\.json$/.exec(f.name);
       if (!m) continue;
+
       const id = m[1];
       seen.add(id);
-      if (S.deleted.includes(id)) { await gdel(f.id); continue; }
+
+      if (S.deleted.includes(id)) {
+        await gdel(f.id);
+        continue;
+      }
+
       const a = S.albums.find(x => x.id === id);
-      if (!a) { const r = await gjson(f); r.sync = { fid: f.id, ver: f.version, hash: hashOf(pack(r)) }; S.albums.push(r); applied = true; continue; }
-      const h0 = hashOf(pack(a)), lc = !a.sync || h0 !== a.sync.hash, rc = !a.sync || a.sync.ver !== f.version;
+
+      if (!a) {
+        const r = await gjson(f);
+        r.sync = {
+          fid: f.id,
+          ver: f.version,
+          hash: hashOf(pack(r))
+        };
+        S.albums.push(r);
+        applied = true;
+        continue;
+      }
+
+      const h0 = hashOf(pack(a));
+      const lc = !a.sync || h0 !== a.sync.hash;
+      const rc = !a.sync || a.sync.ver !== f.version;
+
       if (!lc && !rc) continue;
-      if (lc && !rc) { const r = await putJson(f.name, pack(a), f.id, folder); a.sync = { fid: f.id, ver: r.version, hash: h0 }; continue; }
+
+      if (lc && !rc) {
+        const r = await putJson(f.name, pack(a), f.id, folder);
+        a.sync = {
+          fid: f.id,
+          ver: r.version,
+          hash: h0
+        };
+        continue;
+      }
+
       if (typing(id)) continue;
+
       const rem = await gjson(f);
-      rem.sync = { fid: f.id, ver: f.version, hash: hashOf(pack(rem)) };
-      if (hashOf(pack(rem)) === h0) { a.sync = rem.sync; continue; }
-      if (lc || hashOf(pack(a)) !== h0) S.albums.push(Object.assign(pack(a), { id: uid(), name: a.name + ' (copia locale)' }));
-      S.albums[S.albums.indexOf(a)] = rem; applied = true;
+      rem.sync = {
+        fid: f.id,
+        ver: f.version,
+        hash: hashOf(pack(rem))
+      };
+
+      if (hashOf(pack(rem)) === h0) {
+        a.sync = rem.sync;
+        continue;
+      }
+
+      if (lc || hashOf(pack(a)) !== h0) {
+        S.albums.push(
+          Object.assign(pack(a), {
+            id: uid(),
+            name: a.name + ' (copia locale)'
+          })
+        );
+      }
+
+      S.albums[S.albums.indexOf(a)] = rem;
+      applied = true;
     }
+
     for (const a of S.albums.slice()) {
       if (seen.has(a.id)) continue;
+
       const h0 = hashOf(pack(a));
-      if (a.sync && a.sync.fid && h0 === a.sync.hash && !typing(a.id)) {   // c'era su Drive e non c'è più: eliminato altrove
+
+      if (a.sync && a.sync.fid && h0 === a.sync.hash && !typing(a.id)) {
         S.albums = S.albums.filter(x => x !== a);
+
         if (S.album === a.id) S.album = null;
-        applied = true; continue;
+
+        applied = true;
+        continue;
       }
-      const r = await putJson('album-' + a.id + '.json', pack(a), null, folder);
-      a.sync = { fid: r.id, ver: r.version, hash: h0 };
+
+      const r = await putJson(
+        'album-' + a.id + '.json',
+        pack(a),
+        null,
+        folder
+      );
+
+      a.sync = {
+        fid: r.id,
+        ver: r.version,
+        hash: h0
+      };
     }
+
     S.deleted = [];
+
     const want = new Set();
+
     for (const a of S.albums) {
-      for (const pg of a.pages || []) for (const im of pg.imgs || []) want.add(im.id);
-      for (const so of a.songs) { for (const im of so.cimgs || []) want.add(im.id); if (so.audio) want.add('a:' + (so.audio.rev || so.id)); }
+      for (const pg of a.pages || []) {
+        for (const im of pg.imgs || []) want.add(im.id);
+      }
+
+      for (const so of a.songs) {
+        for (const im of so.cimgs || []) want.add(im.id);
+        if (so.audio) want.add('a:' + (so.audio.rev || so.id));
+      }
     }
+
     for (const key of want) {
-      const name = 'blob-' + key.replace(':', '_'), rf = byName.get(name);
+      const name = 'blob-' + key.replace(':', '_');
+      const rf = byName.get(name);
+
       try {
         const local = await idb.get(key);
-        if (local && !rf) { setState('sync', key.startsWith('a:') ? 'Carico un audio…' : 'Carico un’immagine…'); await putBlob(name, local, folder); }
-        else if (!local && rf) { await idb.put(key, await (await gfetch(API + '/files/' + rf.id + '?alt=media')).blob()); applied = true; }
-      } catch (e) { if (e.message === 'auth') throw e; fails++; }
+
+        if (local && !rf) {
+          setState(
+            'sync',
+            key.startsWith('a:') ? 'Carico un audio…' : 'Carico un’immagine…'
+          );
+
+          await putBlob(name, local, folder);
+        } else if (!local && rf) {
+          await idb.put(
+            key,
+            await (
+              await gfetch(API + '/files/' + rf.id + '?alt=media')
+            ).blob()
+          );
+
+          applied = true;
+        }
+      } catch (e) {
+        if (e.message === 'auth') throw e;
+        fails++;
+      }
     }
+
     S.g.last = Date.now();
     G.quiet = Date.now() + 1500;
+
     save();
+
     setState('ok', fails ? fails + ' file non sincronizzati' : '');
+
     if (applied && !document.querySelector('.ed:focus')) render();
+
   } catch (e) {
-    if (e.message === 'auth' || /nessuna risposta|popup|access_denied|interaction/.test(e.message)) setState('out', 'Accedi di nuovo per sincronizzare.');
-    else setState('err', e.message);
+    if (e.message === 'auth') {
+      S.g = null;
+      setState('out', 'Accedi di nuovo per sincronizzare.');
+    } else {
+      setState('err', e.message);
+    }
   } finally {
     G.busy = false;
-    if (S.g && S.g.signed && S.albums.some(a => !a.sync || hashOf(pack(a)) !== a.sync.hash)) schedSync();
+
+    if (
+      S.g &&
+      S.g.signed &&
+      S.albums.some(a => !a.sync || hashOf(pack(a)) !== a.sync.hash)
+    ) {
+      schedSync();
+    }
   }
 }
 
-const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const rnd = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
-const post = (url, obj) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(obj) });
+/* ---------- Login Google tramite Cloudflare Worker ---------- */
 
 async function signIn() {
   if (!cidNow()) return openSync();
+
   try {
-    const verifier = rnd(48), state = rnd(16), redirect = location.origin + '/';
-    const challenge = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-    localStorage.setItem('songbook:oauth', JSON.stringify({ verifier, state, redirect }));
-    location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
-      client_id: cidNow(), redirect_uri: redirect, response_type: 'code', scope: SCOPE, access_type: 'offline',
-      prompt: 'consent select_account', code_challenge: challenge, code_challenge_method: 'S256', state });
-  } catch (e) { setState('out', 'Accesso non disponibile qui: serve la versione online.'); }
-}
-async function finishLogin() {
-  const q = new URLSearchParams(location.search);
-  if (!q.get('code') && !q.get('error')) return false;
-  const st = JSON.parse(localStorage.getItem('songbook:oauth') || 'null');
-  localStorage.removeItem('songbook:oauth');
-  history.replaceState(null, '', location.pathname);
-  if (q.get('error') || !st || st.state !== q.get('state')) { setState('out', 'Accesso annullato.'); return true; }
-  setState('sync', 'Accesso in corso…');
-  try {
-    const r = await post('/api/token', { code: q.get('code'), verifier: st.verifier, redirect_uri: st.redirect });
-    const j = await r.json();
-    if (!r.ok || !j.access_token) throw new Error(j.error_description || j.error || 'errore ' + r.status);
-    G.token = j.access_token; G.exp = Date.now() + ((j.expires_in || 3600) - 60) * 1000;
-    S.g = Object.assign({}, S.g, { signed: true, rt: j.refresh_token || (S.g && S.g.rt) || '' });
-    try { const u = await (await gfetch(API + '/about?fields=user(emailAddress)')).json(); S.g.email = u.user && u.user.emailAddress; } catch (e) {}
-    save(); render(); await syncNow();
-  } catch (e) { setState('out', 'Accesso non riuscito: ' + e.message); }
-  return true;
-}
-async function refresh() {
-  if (!(S.g && S.g.rt)) throw new Error('auth');
-  const r = await post('/api/refresh', { refresh_token: S.g.rt });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.access_token) {
-    if (j.error === 'invalid_grant') { S.g.rt = ''; save(); throw new Error('auth'); }
-    throw new Error('servizio di accesso non raggiungibile');
+    location.href = WORKER + '/auth/google';
+  } catch (e) {
+    setState('out', 'Accesso non disponibile: riprova.');
   }
-  G.token = j.access_token; G.exp = Date.now() + ((j.expires_in || 3600) - 60) * 1000;
-}
-function signOut() {
-  const rt = S.g && S.g.rt;
-  if (rt) fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'token=' + encodeURIComponent(rt) }).catch(() => {});
-  G.token = null; S.g = null; S.skip = false;
-  S.albums.forEach(a => { delete a.sync; });
-  save(); setState('out'); render();
 }
 
+async function restoreSession() {
+  if (!G.token) return false;
+
+  try {
+    const r = await gfetch(WORKER + '/api/me');
+    const j = await r.json();
+
+    const email =
+      j.email ||
+      (j.user && j.user.email) ||
+      (j.account && j.account.email) ||
+      (j.account && j.account.user && j.account.user.email) ||
+      '';
+
+    S.g = Object.assign({}, S.g, {
+      signed: true,
+      email
+    });
+
+    save();
+    setState('ok');
+    render();
+
+    return true;
+
+  } catch (e) {
+    G.token = null;
+    localStorage.removeItem(SESSION_KEY);
+    S.g = null;
+    save();
+    setState('out');
+    render();
+
+    return false;
+  }
+}
+
+async function finishLogin() {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const session = hash.get('session');
+
+  if (!session) return false;
+
+  history.replaceState(null, '', location.pathname + location.search);
+
+  G.token = session;
+  localStorage.setItem(SESSION_KEY, session);
+
+  setState('sync', 'Accesso in corso…');
+
+  const ok = await restoreSession();
+
+  if (ok) await syncNow();
+
+  return true;
+}
+
+/* ---------- Logout ---------- */
+
+async function signOut() {
+  const session = G.token;
+
+  try {
+    if (session) {
+      await fetch(WORKER + '/api/logout', {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + session
+        }
+      });
+    }
+  } catch (e) {}
+
+  G.token = null;
+  localStorage.removeItem(SESSION_KEY);
+
+  S.g = null;
+  S.skip = false;
+
+  S.albums.forEach(a => {
+    delete a.sync;
+  });
+
+  save();
+  setState('out');
+  render();
+}
+
+/* ---------- Finestra sincronizzazione ---------- */
+
 function openSync() {
-  const ov = h('div', { class: 'ov', onclick: e => { if (e.target === ov) { ov.remove(); G.redraw = null; } } });
-  const close = () => { ov.remove(); G.redraw = null; };
-  const draw = () => {
-    const signed = !!(S.g && S.g.signed), kids = [h('h2', {}, 'Sincronizzazione con Google Drive')];
-    if (!cidNow()) kids.push(h('p', {}, 'L’accesso con Google funziona dalla versione online dell’app, non dal file aperto sul computer.'));
-    else if (!signed) kids.push(h('p', {}, 'I tuoi album, testi, versioni, concept, immagini e audio verranno salvati nella cartella “Songbook” del tuo Google Drive e allineati tra i dispositivi.'), h('div', { class: 'mrow' }, gBtn(true)));
-    else kids.push(h('p', {}, 'Collegato' + (S.g.email ? ' come ' + S.g.email : '') + '. Cartella su Drive: “Songbook”.'),
-      h('p', {}, S.g.last ? 'Ultima sincronizzazione: ' + new Date(S.g.last).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'Non ancora sincronizzato.'),
-      h('div', { class: 'mrow' },
-        h('button', { class: 'btn', onclick: () => syncNow() }, 'Sincronizza ora'),
-        h('button', { class: 'ghost', onclick: () => { if (confirm('Uscire da Google? I dati restano su questo dispositivo e su Drive.')) { close(); signOut(); } } }, 'Esci')));
-    if (G.state === 'sync') kids.push(h('p', {}, G.msg || 'Sincronizzo…'));
-    else if (G.msg) kids.push(h('p', { class: G.state === 'err' ? 'err' : '' }, G.msg));
-    kids.push(h('div', { class: 'mrow' }, h('button', { class: 'ghost', onclick: close }, 'Chiudi')));
-    ov.replaceChildren(h('div', { class: 'mdl', role: 'dialog', 'aria-label': 'Sincronizzazione' }, kids));
+  const ov = h('div', {
+    class: 'ov',
+    onclick: e => {
+      if (e.target === ov) {
+        ov.remove();
+        G.redraw = null;
+      }
+    }
+  });
+
+  const close = () => {
+    ov.remove();
+    G.redraw = null;
   };
-  G.redraw = () => { if (ov.isConnected) draw(); };
+
+  const draw = () => {
+    const signed = !!(S.g && S.g.signed);
+    const kids = [
+      h('h2', {}, 'Sincronizzazione con Google Drive')
+    ];
+
+    if (!cidNow()) {
+      kids.push(
+        h('p', {}, 'L’accesso con Google funziona dalla versione online dell’app, non dal file aperto sul computer.')
+      );
+    } else if (!signed) {
+      kids.push(
+        h('p', {}, 'Accedi con Google per salvare album, testi, versioni, concept, immagini e audio nel tuo spazio privato Songbook. I dati saranno disponibili sui tuoi dispositivi.'),
+        h('div', { class: 'mrow' }, gBtn(true))
+      );
+    } else {
+      kids.push(
+        h('p', {}, 'Collegato' + (S.g.email ? ' come ' + S.g.email : '') + '. I tuoi dati sono salvati nello spazio privato di Songbook.'),
+        h('p', {}, S.g.last
+          ? 'Ultima sincronizzazione: ' + new Date(S.g.last).toLocaleString('it-IT', {
+              day: '2-digit',
+              month: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : 'Non ancora sincronizzato.'
+        ),
+        h('div', { class: 'mrow' },
+          h('button', {
+            class: 'btn',
+            onclick: () => syncNow()
+          }, 'Sincronizza ora'),
+          h('button', {
+            class: 'ghost',
+            onclick: () => {
+              if (confirm('Uscire da Google? I dati restano su questo dispositivo e nel tuo spazio privato.')) {
+                close();
+                signOut();
+              }
+            }
+          }, 'Esci')
+        )
+      );
+    }
+
+    if (G.state === 'sync') {
+      kids.push(h('p', {}, G.msg || 'Sincronizzo…'));
+    } else if (G.msg) {
+      kids.push(
+        h('p', {
+          class: G.state === 'err' ? 'err' : ''
+        }, G.msg)
+      );
+    }
+
+    kids.push(
+      h('div', { class: 'mrow' },
+        h('button', {
+          class: 'ghost',
+          onclick: close
+        }, 'Chiudi')
+      )
+    );
+
+    ov.replaceChildren(
+      h('div', {
+        class: 'mdl',
+        role: 'dialog',
+        'aria-label': 'Sincronizzazione'
+      }, kids)
+    );
+  };
+
+  G.redraw = () => {
+    if (ov.isConnected) draw();
+  };
+
   draw();
   document.body.append(ov);
 }
 
-const back = () => { if (canSync() && !G.busy) syncNow(); };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') back(); });
+/* ---------- Sincronizzazione automatica ---------- */
+
+const back = () => {
+  if (canSync() && !G.busy) syncNow();
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') back();
+});
+
 window.addEventListener('online', back);
-setInterval(() => { if (document.visibilityState === 'visible') back(); }, 60000);
+
+setInterval(() => {
+  if (document.visibilityState === 'visible') back();
+}, 60000);
+
+/* ---------- Avvio ---------- */
 
 render();
-finishLogin().then(done => { if (!done && canSync()) syncNow(); });
-fetch('/api/config').then(r => (r.ok ? r.json() : null)).then(c => {
-  if (c && c.client_id && c.client_id !== S.cid) { S.cid = c.client_id; save(); render(); }
-}).catch(() => {});
+
+finishLogin().then(async done => {
+  if (!done) {
+    const ok = await restoreSession();
+    if (ok) await syncNow();
+  }
+});
