@@ -771,7 +771,7 @@ const API = WORKER + '/api/drive/v3';
 const UP = WORKER + '/api/upload/drive/v3';
 const SESSION_KEY = 'songbook:session';
 
-const cidNow = () => S.cid || '';
+const cidNow = () => location.protocol === 'https:' && location.hostname === 'nicolaoggiano.github.io' ? 'github-pages' : '';
 
 const G = {
   token: localStorage.getItem(SESSION_KEY) || null,
