@@ -1,0 +1,13 @@
+/* Solo telefono: qui puoi cambiare l'aspetto da telefono senza toccare il PC */
+body{overflow:auto}
+ .app{grid-template-columns:1fr;grid-template-rows:40px 1fr 56px;height:100dvh}
+ .side{grid-row:3;flex-direction:row;border-right:0;border-top:1px solid var(--border);padding:0 0 env(safe-area-inset-bottom)}
+ .logo,.back{display:none}.mob{display:flex}
+ .ni{flex-direction:column;gap:0;justify-content:center;align-items:center;border-left:0;border-top:2px solid transparent;padding:6px 0;font-size:.7rem;flex:1;height:auto}
+ .ni.on{border-top-color:var(--accent)}
+ .pad{padding:22px 16px}.two{grid-template-columns:1fr}
+ .bcols{flex-direction:column;padding:16px}.col{width:100%}
+ .lbody{flex-direction:column}.rp{width:auto;border-left:0;border-top:1px solid var(--border);max-height:45%}.conc{grid-template-columns:1fr;height:auto}.cl2{border-right:0;border-bottom:1px solid var(--border)}
+ .hero{flex-wrap:wrap}
+.plr{flex-wrap:wrap;padding:10px 14px}.pvol{display:none}.pname{max-width:120px}
+.cloud .lb{display:none}.gbtn.sm .gl{display:none}.gbtn.sm{padding:0 11px}
