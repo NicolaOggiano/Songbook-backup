@@ -24,6 +24,11 @@ function load() {
   return fresh();
 }
 let S = load();
+
+S.album = null;
+S.view = 'picker';
+S.song = null;
+S.cref = null;
 let editing = true;
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} schedSync(); }
 const cur = () => S.albums.find(a => a.id === S.album);
