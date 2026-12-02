@@ -1,13 +1,15 @@
+
 <!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Songbook</title>
-<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="app" id="app"></div>
+
+<div id="app"></div>
+
 <script>
 const isPhone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent);
 
@@ -29,14 +31,36 @@ if (isPhone) {
             background: #101014;
         ">
             <div style="font-size: 42px; margin-bottom: 20px;">♪</div>
+
             <h1>Songbook Mobile</h1>
+
             <p style="color: #999; max-width: 320px; line-height: 1.6;">
-                Songbook è disponibile esclusivamente su smartphone.
-                Apri questa pagina dal tuo telefono per continuare.
+                Songbook Mobile è disponibile esclusivamente su smartphone.
             </p>
+
+            <p style="color: #999; max-width: 320px; line-height: 1.6;">
+                Vuoi utilizzare Songbook sul tuo PC?
+                Scarica il software desktop da qui:
+            </p>
+
+            <a href="https://www.downloadlink.com"
+               target="_blank"
+               rel="noopener noreferrer"
+               style="
+                   color: #fff;
+                   background: #6c5ce7;
+                   padding: 12px 24px;
+                   border-radius: 8px;
+                   text-decoration: none;
+                   margin-top: 10px;
+                   font-weight: bold;
+               ">
+                Scarica Songbook per PC
+            </a>
         </div>
     `;
 }
 </script>
+
 </body>
 </html>
