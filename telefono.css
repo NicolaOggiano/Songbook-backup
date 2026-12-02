@@ -1,6 +1,6 @@
 /* Solo telefono: qui puoi cambiare l'aspetto da telefono senza toccare il PC */
 body{overflow:auto}
- .app{grid-template-columns:1fr;grid-template-rows:40px 1fr 56px;height:100dvh}
+ .app{grid-template-columns:1fr;grid-template-rows:1fr 56px;height:100dvh}
  .side{grid-row:3;flex-direction:row;border-right:0;border-top:1px solid var(--border);padding:0 0 env(safe-area-inset-bottom)}
  .logo,.back{display:none}.mob{display:flex}
  .ni{flex-direction:column;gap:0;justify-content:center;align-items:center;border-left:0;border-top:2px solid transparent;padding:6px 0;font-size:.7rem;flex:1;height:auto}
