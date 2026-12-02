@@ -114,7 +114,7 @@ function windowTitleBar() {
     )
   );
 
-  return bar;
+  return null;
 }
 
 
