@@ -114,7 +114,7 @@ function windowTitleBar() {
     )
   );
 
-  return null;
+  return h('div', { style: 'display:none' });
 }
 
 
