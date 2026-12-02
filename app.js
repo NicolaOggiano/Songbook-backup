@@ -77,59 +77,23 @@ function exportData() {
 }
 
 
-function windowTitleBar() {
-  const win = window.__TAURI__?.window?.getCurrentWindow?.();
-
-  const bar = h('div', {
-    class: 'windowbar',
-    'data-tauri-drag-region': ''
-  },
-    h('div', {
-      class: 'windowbar-brand',
-      'data-tauri-drag-region': ''
-    },
-      h('span', { class: 'lg' }, 'S'),
-      h('span', { 'data-tauri-drag-region': '' }, 'Songbook')
-    ),
-    h('div', {
-      class: 'windowbar-drag',
-      'data-tauri-drag-region': ''
-    }),
-    h('div', { class: 'windowbar-controls' },
-      h('button', {
-        class: 'windowbar-btn',
-        title: 'Minimizza',
-        onclick: () => win?.minimize()
-      }, '—'),
-      h('button', {
-        class: 'windowbar-btn',
-        title: 'Massimizza / Ripristina',
-        onclick: () => win?.toggleMaximize()
-      }, '□'),
-      h('button', {
-        class: 'windowbar-btn close',
-        title: 'Chiudi',
-        onclick: () => win?.close()
-      }, '×')
-    )
-  );
-
-  return h('div', { style: 'display:none' });
-}
-
-
 function render() {
   const app = document.getElementById('app');
+
   if (!cur()) S.view = 'picker';
+
   if (S.view !== 'lyrics' && curAudio) curAudio.pause();
+
   const gate = cidNow() && !(S.g && S.g.signed) && !S.skip;
-app.replaceChildren(
-  windowTitleBar(),
-  ...(gate ? [loginScreen()] : S.view === 'picker' ? [picker()] : shell())
-);  document.querySelectorAll('input[type=range]').forEach(fillRange);
+
+  app.replaceChildren(
+    ...(gate ? [loginScreen()] : S.view === 'picker' ? [picker()] : shell())
+  );
+
+  document.querySelectorAll('input[type=range]').forEach(fillRange);
+
   save();
 }
-
 /* ---------- conferma personalizzata ---------- */
 function customConfirm(message, title = 'Conferma', confirmText = 'Conferma') {
   return new Promise(resolve => {
