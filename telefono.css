@@ -11,3 +11,6 @@ body{overflow:auto}
  .hero{flex-wrap:wrap}
 .plr{flex-wrap:wrap;padding:10px 14px}.pvol{display:none}.pname{max-width:120px}
 .cloud .lb{display:none}.gbtn.sm .gl{display:none}.gbtn.sm{padding:0 11px}
+html, body {
+    overscroll-behavior-y: none;
+}
