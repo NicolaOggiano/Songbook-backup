@@ -1,0 +1,26 @@
+
+{
+  "name": "Songbook",
+  "short_name": "Songbook",
+  "description": "La tua libreria musicale, sempre con te.",
+  "start_url": "./telefono.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./songbook-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./songbook-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
