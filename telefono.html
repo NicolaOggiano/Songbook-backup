@@ -64,38 +64,27 @@ const isInstalled =
     window.matchMedia('(display-mode: standalone)').matches ||
     navigator.standalone === true;
 
-if (!isInstalled) {
+if (!isInstalled && !navigator.userAgent.match(/iPhone|iPad|iPod/i)) {
     installBanner.style.display = 'block';
 }
 
 window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredPrompt = event;
+
+    if (!isInstalled) {
+        installBanner.style.display = 'block';
+    }
 });
 
 installButton.addEventListener('click', async () => {
-    if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        return;
-    }
+    if (!deferredPrompt) return;
 
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    deferredPrompt.prompt();
 
-    if (isIOS) {
-        alert(
-            'Per installare Songbook:\n\n' +
-            '1. Premi il pulsante Condividi di Safari.\n' +
-            '2. Seleziona "Aggiungi alla schermata Home".\n' +
-            '3. Premi "Aggiungi".'
-        );
-    } else {
-        alert(
-            'Per installare Songbook, apri il menu del browser ' +
-            'e seleziona "Installa app" oppure "Aggiungi alla schermata Home", se disponibile.'
-        );
-    }
+    await deferredPrompt.userChoice;
+
+    deferredPrompt = null;
 });
 
 document.getElementById('closeInstall').addEventListener('click', () => {
