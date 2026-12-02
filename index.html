@@ -9,8 +9,34 @@
 <body>
 <div class="app" id="app"></div>
 <script>
-if (/iPhone|iPod|Android.+Mobile/i.test(navigator.userAgent) && !/[?&]pc\b/.test(location.search)) location.replace('telefono.html' + location.search + location.hash);
-else { var s = document.createElement('script'); s.src = 'app.js'; document.body.appendChild(s); }
+const isPhone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent);
+
+if (isPhone) {
+    location.replace('telefono.html' + location.search + location.hash);
+} else {
+    document.getElementById('app').innerHTML = `
+        <div style="
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            color: #ffffff;
+            background: #101014;
+        ">
+            <div style="font-size: 42px; margin-bottom: 20px;">♪</div>
+            <h1>Songbook Mobile</h1>
+            <p style="color: #999; max-width: 320px; line-height: 1.6;">
+                Songbook è disponibile esclusivamente su smartphone.
+                Apri questa pagina dal tuo telefono per continuare.
+            </p>
+        </div>
+    `;
+}
 </script>
 </body>
 </html>
