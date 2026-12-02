@@ -1,4 +1,3 @@
-
 const KEY = 'songbook:v3';
 const STAGES = [['idea','Idea'],['demo','Demo'],['final','Finale']];
 const NAV = [['board','▦','Board'],['lyrics','✎','Testi'],['concept','✺','Concept']];
@@ -87,16 +86,45 @@ function render() {
   save();
 }
 
+/* ---------- conferma personalizzata ---------- */
+function customConfirm(message, title = 'Conferma', confirmText = 'Conferma') {
+  return new Promise(resolve => {
+    const overlay = h('div', { class: 'ov' },
+      h('div', { class: 'mdl' },
+        h('h3', {}, title),
+        h('p', {}, message),
+        h('div', { class: 'mdl-actions' },
+          h('button', {
+            onclick: () => {
+              overlay.remove();
+              resolve(false);
+            }
+          }, 'Annulla'),
+          h('button', {
+            class: 'danger',
+            onclick: () => {
+              overlay.remove();
+              resolve(true);
+            }
+          }, confirmText)
+        )
+      )
+    );
+
+    document.body.append(overlay);
+  });
+}
+
 /* ---------- scelta album ---------- */
-function menu(t, a) {
+async function menu(t, a) {
   document.querySelectorAll('.pop').forEach(p => p.remove());
   const close = () => pop.remove();
   const pop = h('div', { class: 'pop' },
-    h('button', { onclick: () => { close(); const n = prompt('Nuovo nome', a.name); if (n && n.trim()) { a.name = n.trim(); render(); } } }, 'Rinomina'),
-    h('button', { onclick: () => { close(); pickCover(a); } }, 'Cambia copertina'),
-    h('button', { onclick: () => {
+    h('button', { onclick: async () => { close(); const n = prompt('Nuovo nome', a.name); if (n && n.trim()) { a.name = n.trim(); render(); } } }, 'Rinomina'),
+    h('button', { onclick: async () => { close(); pickCover(a); } }, 'Cambia copertina'),
+    h('button', { onclick: async () => {
       close();
-      if (confirm('Eliminare l’album “' + a.name + '” e tutte le sue canzoni?')) {
+      if (await customConfirm('Eliminare l’album “' + a.name + '” e tutte le sue canzoni?', 'Elimina album', 'Elimina')) {
         S.albums = S.albums.filter(x => x.id !== a.id);
         S.deleted.push(a.id);
         if (S.album === a.id) S.album = null;
@@ -259,7 +287,13 @@ function card(s) {
     h('span', { class: 'dot', style: 'background:var(--' + s.stage + ')' }),
     h('span', { class: 'tt', title: s.title }, s.title),
     h('span', { class: 'acts' },
-      h('button', { 'aria-label': 'Elimina canzone', onclick: () => { if (confirm('Eliminare “' + s.title + '”?')) { a.songs = a.songs.filter(x => x.id !== s.id); idb.del('a:' + ((s.audio && s.audio.rev) || s.id)).catch(() => {}); render(); } } }, '×'),
+      h('button', { 'aria-label': 'Elimina canzone', onclick: async () => {
+  if (await customConfirm('Eliminare la canzone “' + s.title + '”?', 'Elimina canzone', 'Elimina')) {
+    a.songs = a.songs.filter(x => x.id !== s.id);
+    idb.del('a:' + ((s.audio && s.audio.rev) || s.id)).catch(() => {});
+    render();
+  }
+} }, '×'),
       h('button', { class: 'lk' + (s.lyrics ? ' on' : ''), 'aria-label': 'Apri il testo', onclick: () => { S.song = s.id; go('lyrics'); } }, '✎')));
   c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', s.id); setTimeout(() => c.classList.add('dragging'), 0); });
   c.addEventListener('dragend', () => c.classList.remove('dragging'));
@@ -519,11 +553,13 @@ function playerBar(s) {
     });
     f.click();
   });
-  rm.addEventListener('click', async () => {
-    if (!confirm('Rimuovere la traccia audio da “' + s.title + '”?')) return;
-    try { await idb.del(akey()); } catch (e) {}
-    delete s.audio; save(); setBlob(null);
-  });
+rm.addEventListener('click', async () => {
+  if (!await customConfirm('Rimuovere la traccia audio da “' + s.title + '”?', 'Rimuovi audio', 'Rimuovi')) return;
+  try { await idb.del(akey()); } catch (e) {}
+  delete s.audio;
+  save();
+  setBlob(null);
+});
   idb.get(akey()).then(b => { if (b) setBlob(b); }).catch(() => {});
   ui();
   return h('div', { class: 'plr' }, pp, tm, seek, vol, nm, up, rm);
@@ -617,13 +653,15 @@ function lyrics(a) {
     const v = cv(), n = prompt('Nome della versione', vname(v));
     if (n !== null) { v.name = n.trim(); save(); fillVers(); }
   });
-  vdel.addEventListener('click', () => {
-    if (s.vs.length < 2) return;
-    const v = cv();
-    if (confirm('Eliminare “' + vname(v) + '”? Il suo testo andrà perso.')) {
-      s.vs.splice(s.vs.indexOf(v), 1); s.vcur = s.vs[s.vs.length - 1].n; loadV();
-    }
-  });
+vdel.addEventListener('click', async () => {
+  if (s.vs.length < 2) return;
+  const v = cv();
+  if (await customConfirm('Eliminare la versione “' + vname(v) + '”? Il suo testo andrà perso.', 'Elimina versione', 'Elimina')) {
+    s.vs.splice(s.vs.indexOf(v), 1);
+    s.vcur = s.vs[s.vs.length - 1].n;
+    loadV();
+  }
+});
   fillVers();
   ta.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); } });
   const rb = h('button', { class: 'ghost' + (S.showR ? ' on' : ''), onclick: () => { S.showR = !S.showR; rb.classList.toggle('on', S.showR); paint(); save(); } }, 'Evidenzia rime');
@@ -715,11 +753,25 @@ function concept(a) {
   if (sel && sel.k === 'page') {
     const p = a.pages.find(x => x.id === sel.id);
     if (p) item = { t: p.title, b: p.body, page: true, imgs: p.imgs || (p.imgs = []), set: (t, b) => { p.title = t; p.body = b; },
-      del: () => { if (confirm('Eliminare la pagina “' + p.title + '”?')) { p.imgs.forEach(i => idb.del(i.id)); a.pages = a.pages.filter(x => x !== p); S.cref = null; render(); } } };
+      del: async () => {
+  if (await customConfirm('Eliminare la pagina “' + p.title + '”?', 'Elimina concept', 'Elimina')) {
+    p.imgs.forEach(i => idb.del(i.id));
+    a.pages = a.pages.filter(x => x !== p);
+    S.cref = null;
+    render();
+  }
+} };
   } else if (sel && sel.k === 'song') {
     const so = a.songs.find(x => x.id === sel.id);
     if (so) item = { t: so.title, b: so.concept || '', imgs: so.cimgs || (so.cimgs = []), set: (t, b) => { so.concept = b; },
-      del: () => { if (confirm('Svuotare il concept di “' + so.title + '”, immagini comprese?')) { so.cimgs.forEach(i => idb.del(i.id)); so.cimgs = []; so.concept = ''; render(); } } };
+      del: async () => {
+  if (await customConfirm('Svuotare il concept di “' + so.title + '”, immagini comprese?', 'Elimina concept', 'Elimina')) {
+    so.cimgs.forEach(i => idb.del(i.id));
+    so.cimgs = [];
+    so.concept = '';
+    render();
+  }
+} };
   }
   if (!item && a.pages.length && !(sel && sel.k)) { S.cref = { k: 'page', id: a.pages[0].id }; return concept(a); }
   const np = h('input', { placeholder: 'Titolo della nuova pagina…', 'aria-label': 'Titolo della nuova pagina', maxlength: 80 });
@@ -753,7 +805,7 @@ function concept(a) {
         const b = document.querySelector('[data-pid="' + sel.id + '"]'); if (b) b.textContent = ti.value || 'Senza titolo';
         const hh = document.querySelector('.crh h2'); if (hh) hh.textContent = ti.value || 'Senza titolo';
       });
-      
+
       body = h('div', { class: 'crb', style: 'display:flex;flex-direction:column;white-space:normal' }, item.page ? ti : null, ta, gallery(item));
     } else {
       body = h('div', { class: 'crb' }, item.b || h('span', { class: 'rh' }, 'Ancora vuota. Premi Modifica per scrivere.'), gallery(item));
@@ -761,13 +813,12 @@ function concept(a) {
     right = h('div', { class: 'cr' },
       h('div', { class: 'crh' }, h('h2', {}, item.t),
         h('button', { class: 'ghost', onclick: () => addImages(item) }, '+ Immagine'),
-        
+
         h('button', { class: 'ghost', onclick: item.del }, item.page ? 'Elimina' : 'Svuota')),
       body);
   }
   return h('div', { class: 'conc' }, left, right);
 }
-
 
 /* ---------- Google Drive: accesso e sincronizzazione ---------- */
 
@@ -784,7 +835,12 @@ const G = {
   msg: '',
   busy: false,
   t: null,
-  quiet: 0
+  quiet: 0,
+
+  ws: null,
+  wsRetry: null,
+  wsPending: null,
+  fromRealtime: 0
 };
 
 const LABEL = {
@@ -867,6 +923,127 @@ function setState(st, msg) {
   if (G.redraw) G.redraw();
 }
 
+
+async function connectRealtime() {
+  if (!G.token) return;
+
+  if (
+    G.ws &&
+    (G.ws.readyState === WebSocket.OPEN ||
+     G.ws.readyState === WebSocket.CONNECTING)
+  ) return;
+
+  try {
+    const response = await fetch(
+      WORKER + '/api/realtime-ticket',
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + G.token
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('Impossibile ottenere il ticket realtime');
+    }
+
+    const data = await response.json();
+
+    const wsUrl = WORKER.replace(/^https:/, 'wss:')
+      .replace(/^http:/, 'ws:') +
+      '/realtime?ticket=' + encodeURIComponent(data.ticket);
+
+    const ws = new WebSocket(wsUrl);
+    G.ws = ws;
+
+    ws.onopen = () => {
+      console.log('Songbook realtime connesso');
+    };
+
+    ws.onmessage = async event => {
+      let message;
+
+      try {
+        message = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+
+      if (message.type !== 'sync') return;
+
+if (G.busy) {
+  clearTimeout(G.wsPending);
+
+  const retryPending = () => {
+    if (!G.token) {
+      G.wsPending = null;
+      return;
+    }
+
+    if (G.busy) {
+      G.wsPending = setTimeout(retryPending, 1500);
+      return;
+    }
+
+    G.wsPending = null;
+    receiveRealtimeSync();
+  };
+
+  G.wsPending = setTimeout(retryPending, 1500);
+  return;
+}
+
+      await receiveRealtimeSync();
+    };
+
+    ws.onclose = () => {
+      if (G.ws === ws) G.ws = null;
+
+      if (G.token) {
+        clearTimeout(G.wsRetry);
+        G.wsRetry = setTimeout(connectRealtime, 3000);
+      }
+    };
+
+    ws.onerror = error => {
+      console.error('Errore WebSocket Songbook:', error);
+    };
+
+  } catch (error) {
+    console.error('Connessione realtime non riuscita:', error);
+
+    if (G.token) {
+      clearTimeout(G.wsRetry);
+      G.wsRetry = setTimeout(connectRealtime, 5000);
+    }
+  }
+}
+
+async function receiveRealtimeSync() {
+  if (!G.token || G.busy) return;
+
+  G.fromRealtime++;
+
+  try {
+    await syncNow();
+  } finally {
+    G.fromRealtime--;
+  }
+}
+
+function notifyRealtime() {
+  if (
+    G.ws &&
+    G.ws.readyState === WebSocket.OPEN
+  ) {
+    G.ws.send(JSON.stringify({
+      type: 'sync'
+    }));
+  }
+}
+
+
 function schedSync() {
   if (G.busy || Date.now() < G.quiet || !canSync()) return;
   clearTimeout(G.t);
@@ -874,7 +1051,6 @@ function schedSync() {
 }
 
 /* ---------- Comunicazione con il Worker ---------- */
-
 
 async function gfetch(url, opt) {
   opt = opt || {};
@@ -917,7 +1093,6 @@ async function gfetch(url, opt) {
 async function ensureFolder() {
   return 'appDataFolder';
 }
-
 
 async function listFolder(folder) {
   const out = [];
@@ -1010,12 +1185,12 @@ const gjson = async f =>
   (await gfetch(API + '/files/' + f.id + '?alt=media')).json();
 
 const gdel = f =>
-  gfetch(API + '/files/' + f, { method: 'DELETE' }).catch(() => {});
+  gfetch(API + '/files/' + f, { method: 'DELETE' });
 
 /* ---------- Sincronizzazione album e file ---------- */
 
 async function syncNow() {
-  if (G.busy || !cidNow() || !(S.g && S.g.signed && G.token)) return;
+  if (G.busy || (!cidNow() && !window.__TAURI__?.opener?.openUrl) || !canSync()) return;
 
   G.busy = true;
   clearTimeout(G.t);
@@ -1023,6 +1198,7 @@ async function syncNow() {
 
   let applied = false;
   let fails = 0;
+  let changedRemote = false;
 
   const typing = id => {
     const e = document.activeElement;
@@ -1044,9 +1220,10 @@ async function syncNow() {
       seen.add(id);
 
       if (S.deleted.includes(id)) {
-        await gdel(f.id);
-        continue;
-      }
+  await gdel(f.id);
+  changedRemote = true;
+  continue;
+}
 
       const a = S.albums.find(x => x.id === id);
 
@@ -1062,88 +1239,121 @@ async function syncNow() {
         continue;
       }
 
-      const h0 = hashOf(pack(a));
-      const lc = !a.sync || h0 !== a.sync.hash;
-      const rc = !a.sync || a.sync.ver !== f.version;
+      const localHash = hashOf(pack(a));
+      const baselineHash = a.sync && a.sync.hash;
+      const localChanged = !baselineHash || localHash !== baselineHash;
+      const remoteChanged = !a.sync || a.sync.ver !== f.version;
 
-      if (!lc && !rc) continue;
+      if (!remoteChanged) {
+        if (!localChanged) continue;
 
-      if (lc && !rc) {
-        const r = await putJson(f.name, pack(a), f.id, folder);
+        const uploaded = await putJson(f.name, pack(a), f.id, folder);
+		changedRemote = true;
         a.sync = {
           fid: f.id,
-          ver: r.version,
-          hash: h0
+          ver: uploaded.version,
+          hash: localHash
         };
         continue;
       }
 
+      // Evita di sovrascrivere un testo mentre l'utente lo sta modificando.
       if (typing(id)) continue;
 
-      const rem = await gjson(f);
-      rem.sync = {
-        fid: f.id,
-        ver: f.version,
-        hash: hashOf(pack(rem))
-      };
+      const remote = await gjson(f);
+      const remoteHash = hashOf(pack(remote));
 
-      if (hashOf(pack(rem)) === h0) {
-        a.sync = rem.sync;
+      // Entrambi i dispositivi hanno già lo stesso contenuto.
+      if (remoteHash === localHash) {
+        a.sync = {
+          fid: f.id,
+          ver: f.version,
+          hash: remoteHash
+        };
         continue;
       }
 
-      if (lc || hashOf(pack(a)) !== h0) {
-        S.albums.push(
-          Object.assign(pack(a), {
-            id: uid(),
-            name: a.name + ' (copia locale)'
-          })
-        );
+      // Il contenuto remoto non è cambiato: è cambiata solo la versione
+      // del file su Drive. Mantieni le modifiche locali.
+      if (baselineHash && remoteHash === baselineHash) {
+        const uploaded = await putJson(f.name, pack(a), f.id, folder);
+		changedRemote = true;
+        a.sync = {
+          fid: f.id,
+          ver: uploaded.version,
+          hash: localHash
+        };
+        continue;
       }
 
-      S.albums[S.albums.indexOf(a)] = rem;
+      // Il dispositivo locale non ha modifiche: accetta la versione remota.
+      if (baselineHash && localHash === baselineHash) {
+        remote.sync = {
+          fid: f.id,
+          ver: f.version,
+          hash: remoteHash
+        };
+        S.albums[S.albums.indexOf(a)] = remote;
+        applied = true;
+        continue;
+      }
+
+
+      remote.sync = {
+        fid: f.id,
+        ver: f.version,
+        hash: remoteHash
+      };
+      S.albums[S.albums.indexOf(a)] = remote;
       applied = true;
     }
 
     for (const a of S.albums.slice()) {
       if (seen.has(a.id)) continue;
 
-      const h0 = hashOf(pack(a));
+      const localHash = hashOf(pack(a));
 
-      if (a.sync && a.sync.fid && h0 === a.sync.hash && !typing(a.id)) {
+      // Un album eliminato da remoto va rimosso solo se anche la copia
+      // locale è ancora identica all'ultima versione sincronizzata.
+      if (a.sync && a.sync.fid && localHash === a.sync.hash && !typing(a.id)) {
         S.albums = S.albums.filter(x => x !== a);
-
         if (S.album === a.id) S.album = null;
-
         applied = true;
         continue;
       }
 
-      const r = await putJson(
+      const uploaded = await putJson(
         'album-' + a.id + '.json',
         pack(a),
         null,
         folder
       );
+	  changedRemote = true;
 
       a.sync = {
-        fid: r.id,
-        ver: r.version,
-        hash: h0
+        fid: uploaded.id,
+        ver: uploaded.version,
+        hash: localHash
       };
     }
 
+    // Le eliminazioni locali sono considerate completate solo se Drive
+    // ha confermato tutte le richieste DELETE.
     S.deleted = [];
 
     const want = new Set();
 
     for (const a of S.albums) {
       for (const pg of a.pages || []) {
-        for (const im of pg.imgs || []) want.add(im.id);
+        for (const im of pg.imgs || []) {
+          if (im && im.id) want.add(im.id);
+        }
       }
 
-      for (const so of a.songs) {
-        for (const im of so.cimgs || []) want.add(im.id);
+      for (const so of a.songs || []) {
+        for (const im of so.cimgs || []) {
+          if (im && im.id) want.add(im.id);
+        }
         if (so.audio) want.add('a:' + (so.audio.rev || so.id));
       }
     }
@@ -1160,8 +1370,8 @@ async function syncNow() {
             'sync',
             key.startsWith('a:') ? 'Carico un audio…' : 'Carico un’immagine…'
           );
-
           await putBlob(name, local, folder);
+		  changedRemote = true;
         } else if (!local && rf) {
           await idb.put(
             key,
@@ -1169,7 +1379,6 @@ async function syncNow() {
               await gfetch(API + '/files/' + rf.id + '?alt=media')
             ).blob()
           );
-
           applied = true;
         }
       } catch (e) {
@@ -1182,20 +1391,41 @@ async function syncNow() {
     G.quiet = Date.now() + 1500;
 
     save();
-
+	
+if (!G.fromRealtime && changedRemote) {
+  notifyRealtime();
+}
+	
     setState('ok', fails ? fails + ' file non sincronizzati' : '');
 
     if (applied && !document.querySelector('.ed:focus')) render();
 
   } catch (e) {
     if (e.message === 'auth') {
-      S.g = null;
-      setState('out', 'Accedi di nuovo per sincronizzare.');
-    } else {
+  if (G.ws) {
+    G.ws.onclose = null;
+    G.ws.close();
+    G.ws = null;
+  }
+
+  clearTimeout(G.wsRetry);
+
+  G.token = null;
+  localStorage.removeItem(SESSION_KEY);
+
+  S.g = null;
+  setState('out', 'Accedi di nuovo per sincronizzare.');
+} else {
       setState('err', e.message);
     }
   } finally {
     G.busy = false;
+	
+	if (G.wsPending && G.token) {
+  clearTimeout(G.wsPending);
+  G.wsPending = null;
+  receiveRealtimeSync();
+}
 
     if (
       S.g &&
@@ -1210,11 +1440,22 @@ async function syncNow() {
 /* ---------- Login Google tramite Cloudflare Worker ---------- */
 
 async function signIn() {
-  if (!cidNow()) return openSync();
-
   try {
+    // Versione desktop Windows
+    if (window.__TAURI__?.opener?.openUrl) {
+      await window.__TAURI__.opener.openUrl(
+        WORKER + '/auth/google?desktop=1'
+      );
+      return;
+    }
+
+    // Versione web
+    if (!cidNow()) return openSync();
+
     location.href = WORKER + '/auth/google';
+
   } catch (e) {
+    console.error('Errore accesso Google:', e);
     setState('out', 'Accesso non disponibile: riprova.');
   }
 }
@@ -1239,10 +1480,12 @@ async function restoreSession() {
     });
 
     save();
-    setState('ok');
-    render();
+setState('ok');
+render();
 
-    return true;
+connectRealtime();
+
+return true;
 
   } catch (e) {
     G.token = null;
@@ -1292,6 +1535,15 @@ async function signOut() {
     }
   } catch (e) {}
 
+if (G.ws) {
+  G.ws.onclose = null;
+  G.ws.close();
+  G.ws = null;
+}
+
+clearTimeout(G.wsRetry);
+clearTimeout(G.wsPending);
+
   G.token = null;
   localStorage.removeItem(SESSION_KEY);
 
@@ -1331,7 +1583,7 @@ function openSync() {
       h('h2', {}, 'Sincronizzazione con Google Drive')
     ];
 
-    if (!cidNow()) {
+    if (!cidNow() && !window.__TAURI__?.opener?.openUrl) {
       kids.push(
         h('p', {}, 'L’accesso con Google funziona dalla versione online dell’app, non dal file aperto sul computer.')
       );
@@ -1422,6 +1674,57 @@ setInterval(() => {
   if (document.visibilityState === 'visible') back();
 }, 60000);
 
+// Gestione del ritorno dal login Google nell'app desktop
+const handledDesktopCodes = new Set();
+
+async function handleDesktopDeepLink(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+
+    if (url.protocol !== 'songbook:' || url.hostname !== 'auth') {
+      return;
+    }
+
+    const code = url.searchParams.get('code');
+
+    if (!code || handledDesktopCodes.has(code)) return;
+
+    handledDesktopCodes.add(code);
+
+    setState('sync', 'Completamento accesso Google…');
+
+    const response = await fetch(
+      WORKER + '/api/desktop-auth/exchange',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ code })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.session) {
+      throw new Error(data.error || 'Impossibile completare il login');
+    }
+
+    G.token = data.session;
+    localStorage.setItem(SESSION_KEY, data.session);
+
+    const ok = await restoreSession();
+
+    if (ok) {
+      await syncNow();
+    }
+
+  } catch (e) {
+    console.error('Errore login desktop:', e);
+    setState('out', 'Accesso Google non riuscito. Riprova.');
+  }
+}
+
 /* ---------- Avvio ---------- */
 
 render();
@@ -1430,5 +1733,30 @@ finishLogin().then(async done => {
   if (!done) {
     const ok = await restoreSession();
     if (ok) await syncNow();
+  }
+
+  // Ricezione collegamenti Google dall'app desktop
+  if (window.__TAURI__?.event?.listen) {
+    try {
+      await window.__TAURI__.event.listen(
+        'desktop-deep-link',
+        async event => {
+          const args = event.payload;
+
+          if (Array.isArray(args)) {
+            for (const arg of args) {
+              if (typeof arg === 'string' && arg.startsWith('songbook://')) {
+                await handleDesktopDeepLink(arg);
+              }
+            }
+          }
+        }
+      );
+
+      console.log('Ascolto collegamenti desktop attivo');
+
+    } catch (e) {
+      console.error('Errore ascolto collegamenti desktop:', e);
+    }
   }
 });
