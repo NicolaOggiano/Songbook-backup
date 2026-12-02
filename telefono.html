@@ -78,13 +78,22 @@ window.addEventListener('beforeinstallprompt', (event) => {
 });
 
 installButton.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+    }
 
-    deferredPrompt.prompt();
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    await deferredPrompt.userChoice;
-
-    deferredPrompt = null;
+    if (isIOS) {
+        alert(
+            'Puoi installare Songbook sulla schermata Home!\n\n' +
+            'Premi Condividi nel browser e seleziona ' +
+            '"Aggiungi alla schermata Home".'
+        );
+    }
 });
 
 document.getElementById('closeInstall').addEventListener('click', () => {
