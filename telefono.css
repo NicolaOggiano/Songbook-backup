@@ -14,3 +14,7 @@ body{overflow:auto}
 html, body {
     overscroll-behavior-y: none;
 }
+html, body, .app {
+    touch-action: pan-y;
+    overscroll-behavior: none;
+}
