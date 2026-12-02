@@ -64,7 +64,7 @@ const isInstalled =
     window.matchMedia('(display-mode: standalone)').matches ||
     navigator.standalone === true;
 
-if (!isInstalled && !navigator.userAgent.match(/iPhone|iPad|iPod/i)) {
+if (!isInstalled) {
     installBanner.style.display = 'block';
 }
 
