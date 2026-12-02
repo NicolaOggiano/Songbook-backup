@@ -14,7 +14,96 @@
 
 <div class="app" id="app"></div>
 
+<div id="installBanner" style="
+    display:none;
+    position:fixed;
+    bottom:15px;
+    left:12px;
+    right:12px;
+    z-index:9999;
+    background:#201b2b;
+    border:1px solid #493568;
+    border-radius:14px;
+    padding:14px;
+    color:white;
+    font-family:Arial,sans-serif;
+    box-shadow:0 4px 20px #0008;
+">
+    <div style="display:flex;align-items:center;gap:12px;">
+        <div style="flex:1;">
+            <strong>Installa Songbook</strong>
+            <div style="font-size:12px;color:#aaa;margin-top:4px;">
+                Aggiungilo alla schermata Home per un'esperienza migliore.
+            </div>
+        </div>
+        <button id="installButton" style="
+            background:#9860ed;
+            color:white;
+            border:0;
+            border-radius:8px;
+            padding:10px 14px;
+            font-weight:bold;
+        ">Installa</button>
+        <button id="closeInstall" style="
+            background:transparent;
+            color:#aaa;
+            border:0;
+            font-size:20px;
+        ">×</button>
+    </div>
+</div>
+
 <script>
+let deferredPrompt = null;
+
+const installBanner = document.getElementById('installBanner');
+const installButton = document.getElementById('installButton');
+
+const isInstalled =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    navigator.standalone === true;
+
+if (!isInstalled) {
+    installBanner.style.display = 'block';
+}
+
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+});
+
+installButton.addEventListener('click', async () => {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+    }
+
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (isIOS) {
+        alert(
+            'Per installare Songbook:\n\n' +
+            '1. Premi il pulsante Condividi di Safari.\n' +
+            '2. Seleziona "Aggiungi alla schermata Home".\n' +
+            '3. Premi "Aggiungi".'
+        );
+    } else {
+        alert(
+            'Per installare Songbook, apri il menu del browser ' +
+            'e seleziona "Installa app" oppure "Aggiungi alla schermata Home", se disponibile.'
+        );
+    }
+});
+
+document.getElementById('closeInstall').addEventListener('click', () => {
+    installBanner.style.display = 'none';
+});
+
+window.addEventListener('appinstalled', () => {
+    installBanner.style.display = 'none';
+});
 const isPhone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent);
 
 if (isPhone) {
