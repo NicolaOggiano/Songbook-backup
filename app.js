@@ -76,13 +76,57 @@ function exportData() {
   l.click();
 }
 
+
+function windowTitleBar() {
+  const win = window.__TAURI__?.window?.getCurrentWindow?.();
+
+  const bar = h('div', {
+    class: 'windowbar',
+    'data-tauri-drag-region': ''
+  },
+    h('div', {
+      class: 'windowbar-brand',
+      'data-tauri-drag-region': ''
+    },
+      h('span', { class: 'lg' }, 'S'),
+      h('span', { 'data-tauri-drag-region': '' }, 'Songbook')
+    ),
+    h('div', {
+      class: 'windowbar-drag',
+      'data-tauri-drag-region': ''
+    }),
+    h('div', { class: 'windowbar-controls' },
+      h('button', {
+        class: 'windowbar-btn',
+        title: 'Minimizza',
+        onclick: () => win?.minimize()
+      }, '—'),
+      h('button', {
+        class: 'windowbar-btn',
+        title: 'Massimizza / Ripristina',
+        onclick: () => win?.toggleMaximize()
+      }, '□'),
+      h('button', {
+        class: 'windowbar-btn close',
+        title: 'Chiudi',
+        onclick: () => win?.close()
+      }, '×')
+    )
+  );
+
+  return bar;
+}
+
+
 function render() {
   const app = document.getElementById('app');
   if (!cur()) S.view = 'picker';
   if (S.view !== 'lyrics' && curAudio) curAudio.pause();
   const gate = cidNow() && !(S.g && S.g.signed) && !S.skip;
-  app.replaceChildren(...(gate ? [loginScreen()] : S.view === 'picker' ? [picker()] : shell()));
-  document.querySelectorAll('input[type=range]').forEach(fillRange);
+app.replaceChildren(
+  windowTitleBar(),
+  ...(gate ? [loginScreen()] : S.view === 'picker' ? [picker()] : shell())
+);  document.querySelectorAll('input[type=range]').forEach(fillRange);
   save();
 }
 
@@ -171,8 +215,7 @@ function shell() {
   const a = cur();
   const song = a.songs.find(s => s.id === S.song);
   const side = h('nav', { class: 'side' },
-    h('button', { class: 'logo' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, h('span', { class: 'lg' }, 'S'), a.name),
-    h('button', { class: 'ni mob' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, h('span', { class: 'ic' }, '⌂'), 'Album'),
+h('button', { class: 'logo' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, cover(a, 28), a.name),    h('button', { class: 'ni mob' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, h('span', { class: 'ic' }, '⌂'), 'Album'),
     NAV.map(([k, ic, l]) => h('button', { class: 'ni' + (S.view === k ? ' on' : ''), onclick: () => go(k) }, h('span', { class: 'ic' }, ic), l)),
     h('button', { class: 'ni back', onclick: () => go('picker') }, '‹ Album'));
   const sel = h('select', { class: 'asel', 'aria-label': 'Cambia album', style: 'width:' + (a.name.length + 4) + 'ch;min-width:90px',
