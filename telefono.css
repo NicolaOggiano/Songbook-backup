@@ -18,3 +18,18 @@ html, body, .app {
     touch-action: pan-y;
     overscroll-behavior: none;
 }
+
+.top {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.main {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.side {
+    grid-column: 1;
+    grid-row: 3;
+}
