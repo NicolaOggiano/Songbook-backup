@@ -57,6 +57,37 @@
 <script>
 let deferredPrompt = null;
 
+// Limita pinch-to-zoom e doppio tap
+document.addEventListener('touchstart', (event) => {
+    if (event.touches.length > 1) {
+        event.preventDefault();
+    }
+}, { passive: false });
+
+let lastTouchEnd = 0;
+
+document.addEventListener('touchend', (event) => {
+    const now = Date.now();
+
+    if (now - lastTouchEnd <= 300) {
+        event.preventDefault();
+    }
+
+    lastTouchEnd = now;
+}, { passive: false });
+
+document.addEventListener('gesturestart', (event) => {
+    event.preventDefault();
+});
+
+document.addEventListener('gesturechange', (event) => {
+    event.preventDefault();
+});
+
+document.addEventListener('gestureend', (event) => {
+    event.preventDefault();
+});
+
 const installBanner = document.getElementById('installBanner');
 const installButton = document.getElementById('installButton');
 
