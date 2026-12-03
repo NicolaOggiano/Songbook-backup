@@ -224,6 +224,7 @@ h('span', { class: 'sp' }),
 }, 'Installa') : null,
 
 authBtn()
+);
 
   const body = { home, board, lyrics, concept }[S.view](a);
 
