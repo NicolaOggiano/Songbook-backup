@@ -186,7 +186,6 @@ function shell() {
     h('button', { class: 'logo' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, cover(a, 28), a.name),
     h('button', { class: 'ni mob' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, h('span', { class: 'ic' }, '⌂'), 'Album'),
     NAV.map(([k, ic, l]) => h('button', { class: 'ni' + (S.view === k ? ' on' : ''), onclick: () => go(k) }, h('span', { class: 'ic' }, ic), l)),
-    h('button', { class: 'ni back', onclick: () => go('picker') }, '‹ Album')
   );
 
   const sel = h('select', {
