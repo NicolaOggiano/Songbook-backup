@@ -90,6 +90,8 @@ function render() {
     ...(gate ? [loginScreen()] : S.view === 'picker' ? [picker()] : shell())
   );
 
+window.updateSongbookInstallBanner?.(!!gate);
+
 const installBanner = document.getElementById('installBanner');
 
 if (installBanner) {
