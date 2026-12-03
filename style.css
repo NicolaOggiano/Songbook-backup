@@ -20,15 +20,16 @@ select{appearance:none;padding-right:28px;background-image:linear-gradient(45deg
     width: auto;
     min-width: 65px;
     padding: 0 10px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--text);
+    background: var(--accent);
+    border: 0;
+    color: white;
     font-size: .8rem;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .install-app-btn:hover {
+    filter: brightness(1.12);
     background: var(--accent);
     color: white;
 }
