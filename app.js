@@ -175,27 +175,57 @@ function picker() {
 /* ---------- struttura ---------- */
 const stageLabel = s => STAGES.find(x => x[0] === s.stage)[1];
 
+
 function shell() {
   const a = cur();
   const song = a.songs.find(s => s.id === S.song);
+
   const side = h('nav', { class: 'side' },
-h('button', { class: 'logo' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, cover(a, 28), a.name),    h('button', { class: 'ni mob' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, h('span', { class: 'ic' }, '⌂'), 'Album'),
+    h('button', { class: 'logo' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, cover(a, 28), a.name),
+    h('button', { class: 'ni mob' + (S.view === 'home' ? ' on' : ''), onclick: () => go('home') }, h('span', { class: 'ic' }, '⌂'), 'Album'),
     NAV.map(([k, ic, l]) => h('button', { class: 'ni' + (S.view === k ? ' on' : ''), onclick: () => go(k) }, h('span', { class: 'ic' }, ic), l)),
-    h('button', { class: 'ni back', onclick: () => go('picker') }, '‹ Album'));
-  const sel = h('select', { class: 'asel', 'aria-label': 'Cambia album', style: 'width:' + (a.name.length + 4) + 'ch;min-width:90px',
-    onchange: e => { S.album = e.target.value; S.song = null; render(); } },
-    S.albums.map(x => h('option', { value: x.id, selected: x.id === a.id }, x.name)));
+    h('button', { class: 'ni back', onclick: () => go('picker') }, '‹ Album')
+  );
+
+  const sel = h('select', {
+    class: 'asel',
+    'aria-label': 'Cambia album',
+    style: 'width:' + (a.name.length + 4) + 'ch;min-width:90px',
+    onchange: e => {
+      S.album = e.target.value;
+      S.song = null;
+      render();
+    }
+  },
+    S.albums.map(x => h('option', { value: x.id, selected: x.id === a.id }, x.name))
+  );
+
   const top = h('div', { class: 'top' },
     h('button', { class: 'ib', 'aria-label': 'Tutti gli album', onclick: () => go('picker') }, '‹'),
     sel,
-    song && S.view === 'lyrics' ? [h('span', { class: 'sl' }, '/'), h('span', { style: 'color:var(--text)' }, song.title), h('span', { class: 'tag' }, stageLabel(song))] : null,
+
+    song && S.view === 'lyrics' ? [
+      h('span', { class: 'sl' }, '/'),
+      h('span', { style: 'color:var(--text)' }, song.title),
+      h('span', { class: 'tag' }, stageLabel(song))
+    ] : null,
+
+    !window.songbookIsInstalled?.() ? h('button', {
+      class: 'ib install-app-btn',
+      title: 'Installa Songbook',
+      'aria-label': 'Installa Songbook',
+      onclick: () => window.installSongbook?.()
+    }, 'Installa') : null,
+
     h('span', { class: 'sp' }),
-    authBtn(),
-    h('button', { class: 'ib', title: 'Esporta un backup', 'aria-label': 'Esporta un backup', onclick: exportData }, '⤓'),
-    h('button', { class: 'ib', title: 'Schermo intero', 'aria-label': 'Schermo intero', onclick: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen() }, '⛶'));
+    authBtn()
+  );
+
   const body = { home, board, lyrics, concept }[S.view](a);
+
   return [side, top, h('div', { class: 'main' }, body)];
 }
+
 
 const count = (a, k) => a.songs.filter(s => s.stage === k).length;
 const sec = (title, label, fn) => h('div', { class: 'sec' }, h('h3', {}, title), label ? h('button', { class: 'ghost', onclick: fn }, label) : null);
