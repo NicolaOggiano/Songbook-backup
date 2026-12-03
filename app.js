@@ -90,6 +90,17 @@ function render() {
     ...(gate ? [loginScreen()] : S.view === 'picker' ? [picker()] : shell())
   );
 
+const installBanner = document.getElementById('installBanner');
+
+if (installBanner) {
+    installBanner.style.display =
+        gate &&
+        !window.songbookIsInstalled() &&
+        !window.songbookInstallBannerDismissed
+            ? 'block'
+            : 'none';
+}
+
   document.querySelectorAll('input[type=range]').forEach(fillRange);
 
   save();
