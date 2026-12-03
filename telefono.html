@@ -145,7 +145,7 @@ window.installSongbook = async () => {
 installButton.addEventListener('click', window.installSongbook);
 
 // Chiudi banner
-document.getElementById('closeInstall').addEventListener('click', () => {
+document.getElementById('closeInstall')?.addEventListener('click', () => {
     installBannerDismissed = true;
     installBanner.style.display = 'none';
 });
