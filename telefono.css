@@ -1,8 +1,61 @@
-/* Solo telefono: qui puoi cambiare l'aspetto da telefono senza toccare il PC */
-body{overflow:auto}
- .app{grid-template-columns:1fr;grid-template-rows:40px 1fr 56px;height:100dvh}
- .side{grid-row:3;flex-direction:row;border-right:0;border-top:1px solid var(--border);padding:0 0 env(safe-area-inset-bottom)}
- .logo,.back{display:none}.mob{display:flex}
+
+/* =========================================
+   SONGBOOK MOBILE - STRUTTURA GENERALE
+   ========================================= */
+
+body {
+    overflow: auto;
+}
+
+.app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 40px 1fr 56px;
+    height: 100dvh;
+}
+
+.top {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.main {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.side {
+    grid-column: 1;
+    grid-row: 3;
+    flex-direction: row;
+    border-right: 0;
+    border-top: 1px solid var(--border);
+    padding: 0 0 env(safe-area-inset-bottom);
+}
+
+.logo,
+.back {
+    display: none;
+}
+
+.mob {
+    display: flex;
+}
+
+/* Schermata di selezione album */
+
+.app:has(> .pick) {
+    grid-template-rows: 1fr;
+}
+
+.app > .pick {
+    grid-row: 1;
+    grid-column: 1;
+}
+
+/* =========================================
+   NAVIGAZIONE INFERIORE
+   ========================================= */
+
 .ni {
     flex-direction: column;
     gap: 7px;
@@ -33,46 +86,36 @@ body{overflow:auto}
 .ni.on .ic {
     color: var(--accent);
 }
- .pad{padding:22px 16px}.two{grid-template-columns:1fr}
- .bcols{flex-direction:column;padding:16px}.col{width:100%}
- .lbody{flex-direction:column}.rp{width:auto;border-left:0;border-top:1px solid var(--border);max-height:45%}.conc{grid-template-columns:1fr;height:auto}.cl2{border-right:0;border-bottom:1px solid var(--border)}
- .hero{flex-wrap:wrap}
-.plr{flex-wrap:wrap;padding:10px 14px}.pvol{display:none}.pname{max-width:120px}
-.cloud .lb{display:none}.gbtn.sm .gl{display:none}.gbtn.sm{padding:0 11px}
-html, body {
-    overscroll-behavior-y: none;
-}
-html, body, .app {
-    touch-action: pan-y;
-    overscroll-behavior: none;
+
+/* =========================================
+   SPAZIATURE E LAYOUT GENERALI
+   ========================================= */
+
+.pad {
+    padding: 22px 16px;
 }
 
-.top {
-    grid-column: 1;
-    grid-row: 1;
+.two {
+    grid-template-columns: 1fr;
 }
 
-.main {
-    grid-column: 1;
-    grid-row: 2;
+.hero {
+    flex-wrap: wrap;
 }
 
-.side {
-    grid-column: 1;
-    grid-row: 3;
+/* =========================================
+   BOARD
+   ========================================= */
+
+.bcols {
+    flex-direction: column;
+    padding: 16px;
 }
 
-.app:has(> .pick) {
-    grid-template-rows: 1fr;
+.col {
+    width: 100%;
 }
 
-.app > .pick {
-    grid-row: 1;
-    grid-column: 1;
-}
-
-
-/* Board - versione telefono */
 .bhead {
     display: flex;
     flex-direction: column;
@@ -92,4 +135,191 @@ html, body, .app {
     text-align: center;
     line-height: 1.5;
     padding: 0 6px;
+}
+
+/* =========================================
+   TESTI - LAYOUT TELEFONO
+   ========================================= */
+
+.lyr {
+    height: 100%;
+    min-height: 0;
+}
+
+/* Barra dei controlli */
+
+.tb2 {
+    padding: 8px 10px;
+    gap: 7px;
+    justify-content: flex-start;
+}
+
+.tb2 select {
+    min-width: 0;
+    flex: 1;
+    width: auto;
+    max-width: 100%;
+    font-size: .82rem;
+}
+
+.tb2 .ib,
+.tb2 .ghost {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: .76rem;
+}
+
+/* Controlli gruppi di rime */
+
+.sch {
+    padding: 7px 12px;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.sch .lab {
+    font-size: .65rem;
+}
+
+.sch input {
+    flex: 1;
+    min-width: 65px;
+    width: auto;
+}
+
+/* Area editor */
+
+.lbody {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.edwrap {
+    flex: 1 1 0;
+    min-height: 220px;
+    width: 100%;
+}
+
+/* Editor del testo */
+
+.hl,
+.ed {
+    padding: 16px 14px;
+    font-size: 14px;
+    line-height: 25px;
+}
+
+.edwrap.g .hl,
+.edwrap.g .ed {
+    padding-left: 60px;
+}
+
+.gut {
+    width: 44px;
+    padding-right: 7px;
+}
+
+/* Sinonimi e rime */
+
+.rp {
+    width: 100%;
+    max-height: 155px;
+    min-height: 135px;
+    flex: 0 0 155px;
+    padding: 7px;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 7px;
+    overflow: hidden;
+}
+
+.rp .grip {
+    display: none;
+}
+
+.rbox {
+    min-width: 0;
+    min-height: 0;
+    padding: 8px;
+    border-radius: 8px;
+    overflow-y: auto;
+}
+
+.rbox .lab {
+    font-size: .7rem;
+}
+
+.rbox .npr {
+    gap: 4px;
+    margin: 6px 0;
+}
+
+.rbox .npr input {
+    min-width: 0;
+    width: 100%;
+    font-size: .75rem;
+    padding: 7px;
+}
+
+.rbox .npr .btn {
+    min-width: 32px;
+    padding: 5px;
+}
+
+.rbox .rh {
+    font-size: .68rem;
+}
+
+/* =========================================
+   PLAYER AUDIO
+   ========================================= */
+
+.plr {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+}
+
+.pvol {
+    display: none;
+}
+
+.pname {
+    max-width: 120px;
+}
+
+/* =========================================
+   ELEMENTI CLOUD E LOGIN
+   ========================================= */
+
+.cloud .lb {
+    display: none;
+}
+
+.gbtn.sm .gl {
+    display: none;
+}
+
+.gbtn.sm {
+    padding: 0 11px;
+}
+
+/* =========================================
+   SCORRIMENTO E GESTI TOUCH
+   ========================================= */
+
+html,
+body {
+    overscroll-behavior-y: none;
+}
+
+html,
+body,
+.app {
+    touch-action: pan-y;
+    overscroll-behavior: none;
 }
