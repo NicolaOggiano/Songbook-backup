@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="it">
 <head>
@@ -37,6 +36,7 @@
                 Aggiungilo alla schermata Home per un'esperienza migliore.
             </div>
         </div>
+
         <button id="installButton" style="
             background:#9860ed;
             color:white;
@@ -45,6 +45,7 @@
             padding:10px 14px;
             font-weight:bold;
         ">Installa</button>
+
         <button id="closeInstall" style="
             background:transparent;
             color:#aaa;
@@ -53,7 +54,6 @@
         ">×</button>
     </div>
 </div>
-
 
 <script>
 let deferredPrompt = null;
@@ -100,7 +100,7 @@ window.songbookIsInstalled = () => {
         window.songbookInstalled === true;
 };
 
-// Gestione banner: viene mostrato solo quando serve
+// Gestione banner
 window.updateSongbookInstallBanner = (show) => {
     if (!installBanner) return;
 
@@ -144,7 +144,7 @@ window.installSongbook = async () => {
 // Pulsante del banner
 installButton.addEventListener('click', window.installSongbook);
 
-// Chiudi banner
+// Chiusura banner
 document.getElementById('closeInstall')?.addEventListener('click', () => {
     installBannerDismissed = true;
     installBanner.style.display = 'none';
@@ -167,60 +167,15 @@ window.addEventListener('appinstalled', () => {
     });
 });
 
-// Caricamento applicazione
+// Caricamento applicazione esclusivamente su smartphone
 const isPhone = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent);
 
 if (isPhone) {
     const script = document.createElement('script');
     script.src = 'app.js';
     document.body.appendChild(script);
-} else {
-    document.getElementById('app').innerHTML = `
-        <div style="
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 30px;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-            color: #ffffff;
-            background: #101014;
-        ">
-            <div style="font-size: 42px; margin-bottom: 20px;">♪</div>
-
-            <h1>Songbook Mobile</h1>
-
-            <p style="color: #999; max-width: 320px; line-height: 1.6;">
-                Songbook Mobile è disponibile esclusivamente su smartphone.
-            </p>
-
-            <p style="color: #999; max-width: 320px; line-height: 1.6;">
-                Vuoi utilizzare Songbook sul tuo PC?
-                Scarica il software desktop da qui:
-            </p>
-
-            <a href="https://www.downloadlink.com"
-               target="_blank"
-               rel="noopener noreferrer"
-               style="
-                   color: #fff;
-                   background: #6c5ce7;
-                   padding: 12px 24px;
-                   border-radius: 8px;
-                   text-decoration: none;
-                   margin-top: 10px;
-                   font-weight: bold;
-               ">
-                Scarica Songbook per PC
-            </a>
-        </div>
-    `;
 }
 </script>
-
 
 </body>
 </html>
