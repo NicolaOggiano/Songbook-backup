@@ -92,17 +92,6 @@ function render() {
 
 window.updateSongbookInstallBanner?.(!!gate);
 
-const installBanner = document.getElementById('installBanner');
-
-if (installBanner) {
-    installBanner.style.display =
-        gate &&
-        !window.songbookIsInstalled() &&
-        !window.songbookInstallBannerDismissed
-            ? 'block'
-            : 'none';
-}
-
   document.querySelectorAll('input[type=range]').forEach(fillRange);
 
   save();
