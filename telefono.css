@@ -70,3 +70,26 @@ html, body, .app {
     grid-row: 1;
     grid-column: 1;
 }
+
+
+/* Board - versione telefono */
+.bhead {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.bhead > .btn {
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.bhead > .meta {
+    display: block;
+    text-align: center;
+    line-height: 1.5;
+    padding: 0 6px;
+}
