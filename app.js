@@ -214,15 +214,16 @@ function shell() {
 
 
 
-    h('span', { class: 'sp' }),
-    authBtn(),
-	    !window.songbookIsInstalled?.() ? h('button', {
-      class: 'ib install-app-btn',
-      title: 'Installa Songbook',
-      'aria-label': 'Installa Songbook',
-      onclick: () => window.installSongbook?.()
-    }, 'Installa') : null
-  );
+h('span', { class: 'sp' }),
+
+!window.songbookIsInstalled?.() ? h('button', {
+    class: 'ib install-app-btn',
+    title: 'Installa Songbook',
+    'aria-label': 'Installa Songbook',
+    onclick: () => window.installSongbook?.()
+}, 'Installa') : null,
+
+authBtn()
 
   const body = { home, board, lyrics, concept }[S.view](a);
 
