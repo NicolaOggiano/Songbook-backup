@@ -212,15 +212,16 @@ function shell() {
       h('span', { class: 'tag' }, stageLabel(song))
     ] : null,
 
-    !window.songbookIsInstalled?.() ? h('button', {
+
+
+    h('span', { class: 'sp' }),
+    authBtn()
+	    !window.songbookIsInstalled?.() ? h('button', {
       class: 'ib install-app-btn',
       title: 'Installa Songbook',
       'aria-label': 'Installa Songbook',
       onclick: () => window.installSongbook?.()
     }, 'Installa') : null,
-
-    h('span', { class: 'sp' }),
-    authBtn()
   );
 
   const body = { home, board, lyrics, concept }[S.view](a);
