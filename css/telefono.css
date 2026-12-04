@@ -484,7 +484,6 @@ html, body, .app {
   color:var(--dim);
   font-size:.72rem;
 }
-body:has(.lyr) .top > button:first-child { display:none !important; }
 
 .lyr .sch {
   flex:0 0 auto;
