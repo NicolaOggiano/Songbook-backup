@@ -634,8 +634,7 @@ function openVersionMenu(song, songs = [song]) {
         S.song = song.id;
         close();
         render();
-      }, v.n === song.vcur ? 'selected' : '')),
-      row('Indietro', showMain));
+      }, v.n === song.vcur ? 'selected' : '')));
   };
   const changeSong = () => {
     sheet.replaceChildren(heading,
@@ -644,8 +643,7 @@ function openVersionMenu(song, songs = [song]) {
         S.song = item.id;
         close();
         render();
-      }, item.id === song.id ? 'selected' : '')),
-      row('Indietro', showMain));
+      }, item.id === song.id ? 'selected' : '')));
   };
   const showMain = () => {
     sheet.replaceChildren(heading,
