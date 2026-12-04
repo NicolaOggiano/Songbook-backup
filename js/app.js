@@ -976,6 +976,7 @@ function concept(a) {
   }
 } };
   }
+  if (!item && a.pages.length && !(sel && sel.k) && !window.matchMedia('(max-width: 700px)').matches) { S.cref = { k: 'page', id: a.pages[0].id }; return concept(a); }
   const np = h('input', { placeholder: 'Titolo della nuova pagina…', 'aria-label': 'Titolo della nuova pagina', maxlength: 80 });
   const addp = () => {
     const t = np.value.trim();
@@ -994,7 +995,7 @@ function concept(a) {
       h('i', { class: 'd' + (so.concept ? ' on' : '') }), so.title)));
   let right;
   if (!item) {
-    right = null;
+    right = h('div', { class: 'crb' }, h('p', { class: 'empty', style: 'white-space:normal' }, 'Crea una pagina per la storia dell’album, oppure scegli una canzone per scrivere il suo concept.'));
   } else {
     let body;
     if (editing) {
