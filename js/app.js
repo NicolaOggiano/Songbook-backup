@@ -705,8 +705,10 @@ vdel.addEventListener('click', async () => {
 });
   fillVers();
   ta.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); } });
-  const rb = h('button', { class: 'ghost' + (S.showR ? ' on' : ''), onclick: () => { S.showR = !S.showR; rb.classList.toggle('on', S.showR); paint(); save(); } }, 'Evidenzia rime');
+  const rb = h('button', { class: 'ghost' + (S.showR ? ' on' : ''), onclick: () => { S.showR = !S.showR; rb.classList.toggle('on', S.showR); rimeControls.hidden = !S.showR; paint(); save(); } }, 'Evidenzia rime');
   const range = h('input', { type: 'range', min: 1, max: 8, value: S.rn, 'aria-label': 'Gruppi di rime mostrati' });
+  const rimeControls = h('div', { class: 'rime-controls' }, h('span', { class: 'lab' }, 'Gruppi'), range, sn);
+  rimeControls.hidden = !S.showR;
   range.addEventListener('input', () => { S.rn = +range.value; paint(); save(); });
   const ew = h('div', { class: 'edwrap' + (S.showS ? ' g' : '') }, gut, pre, ta);
   const sb = h('button', { class: 'ghost' + (S.showS ? ' on' : ''), onclick: () => { S.showS = !S.showS; sb.classList.toggle('on', S.showS); ew.classList.toggle('g', S.showS); paint(); save(); } }, 'Sillabe');
@@ -729,7 +731,7 @@ vdel.addEventListener('click', async () => {
       h('button', { class: 'ghost back-lyrics', 'aria-label': 'Torna alla board', onclick: () => go('board') }, '‹'),
       songSel, vers, vedit, vdel,
       h('button', { class: 'ghost new-version', onclick: () => dup(), title: 'Crea una nuova versione dal testo attuale' }, '+')),
-    h('div', { class: 'sch' }, rb, sb, h('span', { class: 'lab' }, 'Gruppi'), range, sn),
+    h('div', { class: 'sch' }, rb, sb, rimeControls),
     h('div', { class: 'lbody' }, ew, side),
     dictBar,
     playerBar(s),
