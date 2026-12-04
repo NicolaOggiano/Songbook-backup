@@ -774,7 +774,15 @@ vdel.addEventListener('click', async () => {
   paint();
   const lyr = h('div', { class: 'lyr' });
   const dictTitle = h('strong', {}, 'Sinonimi');
-  const closeDict = () => lyr.classList.remove('dict-open', 'dict-syn', 'dict-rim');
+  const closeDict = () => {
+    // A chiusura completata, azzera sempre la posizione del pannello:
+    // alla prossima apertura deve ripartire dal bordo superiore.
+    side.style.setProperty('--dict-drag-y', '0px');
+    side.classList.remove('dict-dragging');
+    draggingDict = false;
+    dragCurrentY = 0;
+    lyr.classList.remove('dict-open', 'dict-syn', 'dict-rim');
+  };
   const dictHandle = h('div', { class: 'dict-handle', 'aria-hidden': 'true' });
   const dictHeadRow = h('div', { class: 'dict-head-row' },
     h('button', { class: 'ib', 'aria-label': 'Torna al testo', onclick: closeDict }, '‹'),
@@ -819,6 +827,14 @@ vdel.addEventListener('click', async () => {
     class: 'dict-btn',
     onclick: () => {
       const same = lyr.classList.contains('dict-open') && lyr.classList.contains('dict-' + tab);
+      if (!same) {
+        // Reset prima di rendere visibile il bottom sheet: non riutilizzare
+        // l'ultima coordinata con cui era stato trascinato in chiusura.
+        side.style.setProperty('--dict-drag-y', '0px');
+        side.classList.remove('dict-dragging');
+        draggingDict = false;
+        dragCurrentY = 0;
+      }
       lyr.classList.toggle('dict-open', !same);
       lyr.classList.toggle('dict-syn', !same && tab === 'syn');
       lyr.classList.toggle('dict-rim', !same && tab === 'rim');
