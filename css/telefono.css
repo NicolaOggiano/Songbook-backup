@@ -430,3 +430,238 @@ html, body, .app {
     gap: 9px;
 }
 .plr .pname { max-width: 105px; }
+
+
+/* ===== TESTI: revisione mobile ===== */
+.lyr {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg);
+}
+
+.lyr .tb2 {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) minmax(0, .8fr) 34px 34px 36px;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--side);
+  border-bottom: 1px solid var(--border);
+}
+
+.lyr .tb2 select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 7px;
+  font-size: .78rem;
+}
+
+.lyr .tb2 .back-lyrics,
+.lyr .tb2 .ib,
+.lyr .tb2 .new-version {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  min-width: 0;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+}
+
+.lyr .sch {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.lyr .sch > .ghost {
+  min-height: 36px;
+  padding: 0 11px;
+  font-size: .76rem;
+  white-space: nowrap;
+}
+
+.lyr .rime-controls {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 2px 3px 0;
+}
+
+.lyr .rime-controls[hidden] {
+  display: none !important;
+}
+
+.lyr .rime-controls .lab {
+  margin: 0;
+  white-space: nowrap;
+  font-size: .72rem;
+}
+
+.lyr .rime-controls input[type="range"] {
+  flex: 1;
+  width: auto;
+  min-width: 50px;
+  margin: 0;
+}
+
+.lyr .rime-controls .sn {
+  min-width: 34px;
+  text-align: right;
+  font-size: .7rem;
+}
+
+.lyr .lbody {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.lyr .edwrap {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.lyr .hl,
+.lyr .ed {
+  padding: 16px 14px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.lyr .edwrap.g .hl,
+.lyr .edwrap.g .ed {
+  padding-left: 58px;
+}
+
+.lyr .gut {
+  width: 44px;
+  padding: 16px 7px 0 0;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.lyr .gut div {
+  height: 1.8em;
+}
+
+/* Dizionario: chiuso di default, si apre come pannello inferiore */
+.lyr .lbody > .rp {
+  display: none;
+}
+
+.lyr .dict-bar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  padding: 8px 12px;
+  background: var(--side);
+  border-top: 1px solid var(--border);
+}
+
+.lyr .dict-btn {
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.lyr.dict-syn .dict-btn:first-child,
+.lyr.dict-rim .dict-btn:last-child {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.lyr .dict-scrim {
+  display: none;
+}
+
+.lyr.dict-open .dict-scrim {
+  display: block;
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+}
+
+.lyr.dict-open .lbody > .rp {
+  display: flex;
+  position: fixed;
+  z-index: 41;
+  left: 10px;
+  right: 10px;
+  bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+  width: auto;
+  max-height: min(52dvh, 430px);
+  min-height: 190px;
+  padding: 10px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 14px 40px rgba(0,0,0,.4);
+}
+
+.lyr.dict-open .lbody > .rp > .rbox {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 170px;
+  padding: 12px;
+  overflow: auto;
+  background: transparent;
+  border: 0;
+}
+
+.lyr.dict-open.dict-syn .lbody > .rp > .rbox:nth-child(3),
+.lyr.dict-open.dict-rim .lbody > .rp > .rbox:nth-child(1) {
+  display: none;
+}
+
+.lyr .grip {
+  display: none;
+}
+
+/* Player sempre sotto l'editor, sopra la navigazione */
+.lyr > .plr {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--side);
+  border-top: 1px solid var(--border);
+}
+
+.lyr > .plr .pname {
+  max-width: 85px;
+}
+
+.lyr > .plr .pvol {
+  display: none;
+}
