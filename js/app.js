@@ -992,7 +992,7 @@ function concept(a) {
     a.pages.map(p => h('button', { class: 'li' + (sel && sel.k === 'page' && sel.id === p.id ? ' on' : ''), 'data-pid': p.id, onclick: pick({ k: 'page', id: p.id }) }, p.title)),
     h('div', { class: 'lab', style: 'margin-top:24px;margin-bottom:8px' }, 'Concept delle canzoni'),
     a.songs.map(so => h('button', { class: 'li' + (sel && sel.k === 'song' && sel.id === so.id ? ' on' : ''), onclick: pick({ k: 'song', id: so.id }) },
-      h('i', { class: 'd' + (so.concept ? ' on' : '') }), so.title)));
+      h('i', { class: 'd', style: 'background:var(--' + so.stage + ')' }), so.title)));
   let right;
   if (!item) {
     right = null;
