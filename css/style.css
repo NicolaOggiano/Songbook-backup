@@ -1719,3 +1719,35 @@ input[type=range]:disabled {
         transform: translateY(0) scale(1);
     }
 }
+
+
+/* Intestazione della finestra di sincronizzazione */
+.sync-mdl .sync-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.sync-mdl .sync-head h2 {
+    margin: 0;
+}
+.sync-mdl .sync-close {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    margin: -6px -6px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--dim);
+    font-size: 1.65rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.sync-mdl .sync-close:active {
+    background: var(--panel);
+}
