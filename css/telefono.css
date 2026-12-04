@@ -432,409 +432,316 @@ html, body, .app {
 .plr .pname { max-width: 105px; }
 
 
-/* ===== TESTI: revisione mobile ===== */
+
+/* TESTI — layout mobile */
 .lyr {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  position: relative;
-  background: var(--bg);
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+  position:relative;
+  background:var(--bg);
 }
-
 .lyr .tb2 {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) minmax(0, .8fr) 34px 34px 36px;
-  gap: 6px;
-  align-items: center;
-  padding: 8px 10px;
-  background: var(--side);
-  border-bottom: 1px solid var(--border);
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  min-height:58px;
+  padding:7px 16px;
+  background:var(--side);
+  border-bottom:1px solid var(--border);
 }
-
-.lyr .tb2 select {
-  min-width: 0;
-  width: 100%;
-  max-width: 100%;
-  height: 40px;
-  padding: 0 7px;
-  font-size: .78rem;
+.lyr .song-version-trigger {
+  display:grid;
+  grid-template-columns:auto 18px;
+  grid-template-rows:auto auto;
+  align-items:center;
+  justify-content:start;
+  gap:1px 5px;
+  min-width:0;
+  padding:2px 4px;
+  background:transparent;
+  color:var(--text);
+  border:0;
+  text-align:left;
 }
-
-.lyr .tb2 .back-lyrics,
-.lyr .tb2 .ib,
-.lyr .tb2 .new-version {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  min-width: 0;
-  height: 38px;
-  min-height: 38px;
-  padding: 0;
+.lyr .song-version-trigger strong {
+  overflow:hidden;
+  font-size:.95rem;
+  font-weight:650;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
+.lyr .song-version-caret {
+  grid-column:2;
+  grid-row:1;
+  color:var(--dim);
+  font-size:.8rem;
+}
+.lyr .song-version-trigger small {
+  grid-column:1 / 3;
+  color:var(--dim);
+  font-size:.72rem;
+}
+body:has(.lyr) .top > button:first-child { display:none !important; }
 
 .lyr .sch {
-  flex: 0 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
+  flex:0 0 auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
 }
-
 .lyr .sch > .ghost {
-  min-height: 36px;
-  padding: 0 11px;
-  font-size: .76rem;
-  white-space: nowrap;
+  min-height:36px;
+  padding:0 12px;
+  font-size:.76rem;
+  white-space:nowrap;
 }
-
 .lyr .rime-controls {
-  display: flex;
-  flex: 1 1 100%;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  padding: 2px 3px 0;
+  display:flex;
+  flex:1 1 100%;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  padding:2px 3px 0;
 }
-
-.lyr .rime-controls[hidden] {
-  display: none !important;
-}
-
-.lyr .rime-controls .lab {
-  margin: 0;
-  white-space: nowrap;
-  font-size: .72rem;
-}
-
-.lyr .rime-controls input[type="range"] {
-  flex: 1;
-  width: auto;
-  min-width: 50px;
-  margin: 0;
-}
-
-.lyr .rime-controls .sn {
-  min-width: 34px;
-  text-align: right;
-  font-size: .7rem;
-}
+.lyr .rime-controls[hidden] { display:none !important; }
+.lyr .rime-controls .lab { margin:0; font-size:.72rem; white-space:nowrap; }
+.lyr .rime-controls input[type=range] { flex:1; width:auto; min-width:50px; margin:0; }
+.lyr .rime-controls .sn { min-width:34px; font-size:.7rem; text-align:right; }
 
 .lyr .lbody {
-  display: flex;
-  flex: 1 1 0;
-  min-height: 0;
-  overflow: hidden;
+  display:flex;
+  flex:1 1 0;
+  min-height:0;
+  overflow:hidden;
 }
-
 .lyr .edwrap {
-  position: relative;
-  flex: 1 1 auto;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--bg);
+  position:relative;
+  flex:1 1 auto;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  background:var(--bg);
 }
-
-.lyr .hl,
-.lyr .ed {
-  padding: 16px 14px;
-  font-size: 14px;
-  line-height: 1.8;
+.lyr .hl, .lyr .ed {
+  padding:16px 14px;
+  font-size:15px;
+  line-height:1.85;
 }
-
-.lyr .edwrap.g .hl,
-.lyr .edwrap.g .ed {
-  padding-left: 58px;
-}
-
+.lyr .edwrap.g .hl, .lyr .edwrap.g .ed { padding-left:58px; }
 .lyr .gut {
-  width: 44px;
-  padding: 16px 7px 0 0;
-  font-size: 11px;
-  line-height: 1.8;
+  width:44px;
+  padding:16px 7px 0 0;
+  font-size:11px;
+  line-height:1.85;
 }
+.lyr .gut div { height:1.85em; }
 
-.lyr .gut div {
-  height: 1.8em;
-}
-
-/* Dizionario: chiuso di default, si apre come pannello inferiore */
-.lyr .lbody > .rp {
-  display: none;
-}
-
+.lyr .lbody > .rp { display:none; }
 .lyr .dict-bar {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  padding: 8px 12px;
-  background: var(--side);
-  border-top: 1px solid var(--border);
+  flex:0 0 auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  padding:8px 12px;
+  background:var(--side);
+  border-top:1px solid var(--border);
 }
-
 .lyr .dict-btn {
-  min-height: 42px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: .85rem;
-  font-weight: 600;
+  min-height:44px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:var(--panel);
+  color:var(--text);
+  font-size:.88rem;
+  font-weight:600;
 }
-
 .lyr.dict-syn .dict-btn:first-child,
 .lyr.dict-rim .dict-btn:last-child {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 14%,transparent);
 }
-
-.lyr .dict-scrim {
-  display: none;
-}
-
+.lyr .dict-scrim { display:none; }
 .lyr.dict-open .dict-scrim {
-  display: block;
-  position: fixed;
-  z-index: 40;
-  inset: 0;
-  background: rgba(0,0,0,.5);
+  display:block;
+  position:fixed;
+  z-index:90;
+  inset:0;
+  background:rgba(0,0,0,.52);
 }
-
+.lyr .dict-head { display:none; }
 .lyr.dict-open .lbody > .rp {
-  display: flex;
-  position: fixed;
-  z-index: 41;
-  left: 10px;
-  right: 10px;
-  bottom: calc(116px + env(safe-area-inset-bottom, 0px));
-  width: auto;
-  max-height: min(52dvh, 430px);
-  min-height: 190px;
-  padding: 10px;
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--panel);
-  box-shadow: 0 14px 40px rgba(0,0,0,.4);
-}
-
-.lyr.dict-open .lbody > .rp > .rbox {
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 170px;
-  padding: 12px;
-  overflow: auto;
-  background: transparent;
-  border: 0;
-}
-
-.lyr.dict-open.dict-syn .lbody > .rp > .rbox:nth-child(3),
-.lyr.dict-open.dict-rim .lbody > .rp > .rbox:nth-child(1) {
-  display: none;
-}
-
-.lyr .grip {
-  display: none;
-}
-
-/* Player sempre sotto l'editor, sopra la navigazione */
-.lyr > .plr {
-  flex: 0 0 auto;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  background: var(--side);
-  border-top: 1px solid var(--border);
-}
-
-.lyr > .plr .pname {
-  max-width: 85px;
-}
-
-.lyr > .plr .pvol {
-  display: none;
-}
-
-
-/* SONGBOOK TESTI — disposizione mockup */
-.lyr > .tb2 {
-  flex: 0 0 auto;
-}
-.lyr > .sch {
-  flex: 0 0 auto;
-}
-.lyr > .lbody {
-  flex: 1 1 0;
-  min-height: 0;
-}
-.lyr > .dict-bar {
-  flex: 0 0 auto;
-  order: 2;
-}
-.lyr > .plr {
-  flex: 0 0 auto;
-  order: 3;
-}
-.lyr > .lbody {
-  order: 1;
-}
-
-/* Dizionario come pagina a tutto spazio, con ritorno al testo */
-.lyr .dict-head {
-  display: none;
-}
-.lyr.dict-open .lbody > .rp {
-  position: fixed;
-  z-index: 51;
-  inset: 52px 0 calc(56px + env(safe-area-inset-bottom, 0px));
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: auto;
-  max-height: none;
-  min-height: 0;
-  padding: 14px 16px 18px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 0;
-  background: var(--bg);
-  box-shadow: none;
+  display:flex;
+  position:fixed;
+  z-index:91;
+  top:52px;
+  left:0;
+  right:0;
+  bottom:calc(56px + env(safe-area-inset-bottom, 0px));
+  box-sizing:border-box;
+  width:100%;
+  max-height:none;
+  min-height:0;
+  flex-direction:column;
+  gap:12px;
+  padding:14px 16px 18px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  border:0;
+  border-radius:0;
+  background:var(--bg);
+  box-shadow:none;
 }
 .lyr.dict-open .dict-head {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 12px;
-  min-height: 42px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:12px;
+  min-height:42px;
+  padding-bottom:10px;
+  border-bottom:1px solid var(--border);
 }
-.lyr.dict-open .dict-head strong {
-  font-size: 1.05rem;
-  font-weight: 600;
-}
+.lyr.dict-open .dict-head strong { font-size:1.05rem; font-weight:600; }
 .lyr.dict-open .dict-head .ib {
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  font-size: 1.5rem;
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  min-height:36px;
+  padding:0;
+  font-size:1.5rem;
 }
 .lyr.dict-open .lbody > .rp > .rbox {
-  display: flex;
-  flex: 1 1 auto;
-  min-height: 0;
-  padding: 4px 0 0;
-  overflow: auto;
-  background: transparent;
-  border: 0;
+  display:flex;
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  padding:4px 0 0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  background:transparent;
+  border:0;
 }
-.lyr.dict-open.dict-syn .lbody > .rp > .rbox:nth-child(3),
-.lyr.dict-open.dict-rim .lbody > .rp > .rbox:nth-child(2) {
-  display: none;
-}
-.lyr.dict-open .lbody > .rp > .grip {
-  display: none;
-}
+.lyr.dict-open.dict-syn .lbody > .rp > .rbox:nth-child(4),
+.lyr.dict-open.dict-rim .lbody > .rp > .rbox:nth-child(2) { display:none; }
+.lyr.dict-open .lbody > .rp > .grip { display:none; }
 .lyr.dict-open .dict-bar,
-.lyr.dict-open > .plr {
-  visibility: hidden;
-}
+.lyr.dict-open > .plr { visibility:hidden; }
 
-/* Barra audio compatta: il pulsante nota apre le azioni */
 .lyr > .plr {
-  position: relative;
-  min-height: 58px;
-  gap: 8px;
-  padding: 7px 12px;
+  position:relative;
+  flex:0 0 auto;
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:8px;
+  min-height:58px;
+  padding:7px 12px;
+  background:var(--side);
+  border-top:1px solid var(--border);
 }
 .lyr > .plr .pname {
-  flex: 0 1 78px;
-  min-width: 0;
-  max-width: 78px;
-  font-size: .7rem;
+  flex:0 1 78px;
+  min-width:0;
+  max-width:78px;
+  font-size:.7rem;
 }
-.lyr > .plr .ptime {
-  font-size: .68rem;
-}
-.lyr > .plr .pp {
-  width: 38px;
-  height: 38px;
-}
-.lyr > .plr .seek {
-  min-width: 35px;
-}
-.lyr .track-actions {
-  position: relative;
-  flex: 0 0 40px;
-  margin-left: auto;
-}
+.lyr > .plr .pvol { display:none; }
+.lyr > .plr .ptime { font-size:.68rem; }
+.lyr > .plr .pp { width:42px; height:42px; }
+.lyr > .plr .seek { flex:1; min-width:35px; }
+.lyr .track-actions { position:relative; flex:0 0 40px; margin-left:auto; }
 .lyr .track-note {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  font-size: 1.2rem;
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:10px;
+  font-size:1.2rem;
 }
 .lyr .track-menu {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 9px);
-  z-index: 60;
-  display: none;
-  min-width: 155px;
-  padding: 6px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  position:absolute;
+  right:0;
+  bottom:calc(100% + 9px);
+  z-index:100;
+  display:none;
+  min-width:155px;
+  padding:6px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);
 }
-.lyr .track-actions.open .track-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.lyr .track-actions.open .track-menu { display:flex; flex-direction:column; gap:4px; }
 .lyr .track-action {
-  min-height: 40px;
-  padding: 0 12px;
-  background: transparent;
-  color: var(--text);
-  border: 0;
-  border-radius: 8px;
-  text-align: left;
-  white-space: nowrap;
+  min-height:40px;
+  padding:0 12px;
+  background:transparent;
+  color:var(--text);
+  border:0;
+  border-radius:8px;
+  text-align:left;
+  white-space:nowrap;
 }
-.lyr .track-action:active {
-  background: var(--panel);
-}
-.lyr .track-action.danger {
-  color: #e58b91;
-}
+.lyr .track-action:active { background:var(--panel); }
+.lyr .track-action.danger { color:#e58b91; }
 
-/* Correzione selettori dopo l'intestazione del dizionario */
-.lyr.dict-open.dict-syn .lbody > .rp > .rbox:nth-child(4),
-.lyr.dict-open.dict-rim .lbody > .rp > .rbox:nth-child(2) {
-  display: none;
+/* Menu versioni: stessa struttura e voci del foglio richiesto */
+.version-sheet-overlay {
+  position:fixed;
+  z-index:120;
+  inset:0;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  padding:0;
+  background:rgba(0,0,0,.58);
 }
-
-/* Il pannello attivo resta visibile dopo aver nascosto l'altro */
-.lyr.dict-open.dict-syn .lbody > .rp > .rbox:nth-child(2) {
-  display: flex !important;
+.version-sheet {
+  width:100%;
+  max-width:520px;
+  max-height:78dvh;
+  padding:18px 20px calc(18px + env(safe-area-inset-bottom, 0px));
+  overflow-y:auto;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-bottom:0;
+  border-radius:18px 18px 0 0;
+  box-shadow:0 -12px 40px rgba(0,0,0,.4);
 }
-.lyr.dict-open.dict-rim .lbody > .rp > .rbox:nth-child(4) {
-  display: flex !important;
+.version-sheet-title {
+  padding:8px 0 18px;
+  font-size:1rem;
+  font-weight:700;
+  border-bottom:1px solid var(--border);
+}
+.version-sheet-row {
+  display:block;
+  width:100%;
+  min-height:52px;
+  padding:0 6px;
+  background:transparent;
+  color:var(--text);
+  border:0;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  font:inherit;
+}
+.version-sheet-row.accent { color:var(--accent); font-weight:600; }
+.version-sheet-row.danger { color:#e58b91; }
+.version-sheet-row.selected { color:var(--accent); }
+.version-sheet-subtitle {
+  padding:14px 6px 6px;
+  color:var(--dim);
+  font-size:.78rem;
 }
