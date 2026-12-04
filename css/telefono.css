@@ -665,3 +665,162 @@ html, body, .app {
 .lyr > .plr .pvol {
   display: none;
 }
+
+
+/* SONGBOOK TESTI — disposizione mockup */
+.lyr > .tb2 {
+  flex: 0 0 auto;
+}
+.lyr > .sch {
+  flex: 0 0 auto;
+}
+.lyr > .lbody {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.lyr > .dict-bar {
+  flex: 0 0 auto;
+  order: 2;
+}
+.lyr > .plr {
+  flex: 0 0 auto;
+  order: 3;
+}
+.lyr > .lbody {
+  order: 1;
+}
+
+/* Dizionario come pagina a tutto spazio, con ritorno al testo */
+.lyr .dict-head {
+  display: none;
+}
+.lyr.dict-open .lbody > .rp {
+  position: fixed;
+  z-index: 51;
+  inset: 52px 0 calc(56px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: auto;
+  max-height: none;
+  min-height: 0;
+  padding: 14px 16px 18px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: none;
+}
+.lyr.dict-open .dict-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.lyr.dict-open .dict-head strong {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.lyr.dict-open .dict-head .ib {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 1.5rem;
+}
+.lyr.dict-open .lbody > .rp > .rbox {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px 0 0;
+  overflow: auto;
+  background: transparent;
+  border: 0;
+}
+.lyr.dict-open.dict-syn .lbody > .rp > .rbox:nth-child(3),
+.lyr.dict-open.dict-rim .lbody > .rp > .rbox:nth-child(2) {
+  display: none;
+}
+.lyr.dict-open .lbody > .rp > .grip {
+  display: none;
+}
+.lyr.dict-open .dict-bar,
+.lyr.dict-open > .plr {
+  visibility: hidden;
+}
+
+/* Barra audio compatta: il pulsante nota apre le azioni */
+.lyr > .plr {
+  position: relative;
+  min-height: 58px;
+  gap: 8px;
+  padding: 7px 12px;
+}
+.lyr > .plr .pname {
+  flex: 0 1 78px;
+  min-width: 0;
+  max-width: 78px;
+  font-size: .7rem;
+}
+.lyr > .plr .ptime {
+  font-size: .68rem;
+}
+.lyr > .plr .pp {
+  width: 38px;
+  height: 38px;
+}
+.lyr > .plr .seek {
+  min-width: 35px;
+}
+.lyr .track-actions {
+  position: relative;
+  flex: 0 0 40px;
+  margin-left: auto;
+}
+.lyr .track-note {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1.2rem;
+}
+.lyr .track-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 9px);
+  z-index: 60;
+  display: none;
+  min-width: 155px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+.lyr .track-actions.open .track-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lyr .track-action {
+  min-height: 40px;
+  padding: 0 12px;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  white-space: nowrap;
+}
+.lyr .track-action:active {
+  background: var(--panel);
+}
+.lyr .track-action.danger {
+  color: #e58b91;
+}
