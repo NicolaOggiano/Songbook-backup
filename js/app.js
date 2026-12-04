@@ -775,11 +775,41 @@ vdel.addEventListener('click', async () => {
   const lyr = h('div', { class: 'lyr' });
   const dictTitle = h('strong', {}, 'Sinonimi');
   const closeDict = () => lyr.classList.remove('dict-open', 'dict-syn', 'dict-rim');
-  const dictHead = h('div', { class: 'dict-head' },
+  const dictHandle = h('div', { class: 'dict-handle', 'aria-hidden': 'true' });
+  const dictHeadRow = h('div', { class: 'dict-head-row' },
     h('button', { class: 'ib', 'aria-label': 'Torna al testo', onclick: closeDict }, '‹'),
     dictTitle);
+  const dictHead = h('div', { class: 'dict-head' }, dictHandle, dictHeadRow);
   side.prepend(dictHead);
   const dictScrim = h('div', { class: 'dict-scrim', onclick: closeDict });
+
+  // Chiusura del pannello con uno swipe verso il basso dalla maniglia/intestazione.
+  let dragStartY = 0, dragCurrentY = 0, draggingDict = false;
+  dictHead.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragStartY = e.clientY;
+    dragCurrentY = 0;
+    draggingDict = true;
+    side.style.transition = 'none';
+    dictHead.setPointerCapture(e.pointerId);
+  });
+  dictHead.addEventListener('pointermove', e => {
+    if (!draggingDict) return;
+    dragCurrentY = Math.max(0, e.clientY - dragStartY);
+    side.style.transform = 'translateY(' + dragCurrentY + 'px)';
+  });
+  const finishDictDrag = () => {
+    if (!draggingDict) return;
+    draggingDict = false;
+    side.style.transition = '';
+    if (dragCurrentY > 90) {
+      closeDict();
+    }
+    side.style.transform = '';
+    dragCurrentY = 0;
+  };
+  dictHead.addEventListener('pointerup', finishDictDrag);
+  dictHead.addEventListener('pointercancel', finishDictDrag);
   const dictButton = (label, tab) => h('button', {
     class: 'dict-btn',
     onclick: () => {
