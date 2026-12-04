@@ -957,3 +957,58 @@ html, body, .app {
   -webkit-user-select:none;
   user-select:none;
 }
+
+
+/* CONCEPT — navigazione mobile in schermate separate, stile Note */
+.conc.concept-list {
+  display:block;
+  height:100%;
+  overflow-y:auto;
+}
+.conc.concept-list .cl2 {
+  width:100%;
+  height:100%;
+  border-right:0;
+  padding:18px 16px;
+}
+.conc.concept-list .cr {
+  display:none;
+}
+.conc.concept-detail {
+  display:block;
+  height:100%;
+  overflow:hidden;
+}
+.conc.concept-detail .cl2 {
+  display:none;
+}
+.conc.concept-detail .cr {
+  display:flex;
+  width:100%;
+  height:100%;
+  min-height:0;
+}
+.conc.concept-detail .crh {
+  gap:10px;
+  padding:10px 14px;
+}
+.conc.concept-detail .crh h2 {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.conc.concept-detail .concept-back {
+  display:grid;
+  flex:0 0 36px;
+  place-items:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  font-size:1.6rem;
+}
+.conc.concept-detail .crb {
+  min-height:0;
+  padding:16px;
+  overflow-y:auto;
+}
