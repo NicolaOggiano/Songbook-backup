@@ -817,3 +817,12 @@ body:has(.lyr) .top > button:first-child { display:none !important; }
   border-color:var(--accent);
   box-shadow:inset 0 0 0 1px var(--accent);
 }
+
+/* Centra la lente nel pulsante di ricerca */
+.lyr.dict-open .lbody > .rp > .rbox .npr button {
+  display:grid;
+  place-items:center;
+  text-align:center;
+  line-height:1;
+  padding:0;
+}
