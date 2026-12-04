@@ -672,12 +672,13 @@ function openVersionMenu(song, songs = [song]) {
         if (n !== null) { v.name = n.trim(); close(); render(); }
       }),
       row('Elimina versione', async () => {
-        if (song.vs.length < 2) { alert('Deve rimanere almeno una versione.'); return; }
+        if (song.vs.length < 2) { close(); alert('Deve rimanere almeno una versione.'); return; }
         const v = song.vs.find(x => x.n === song.vcur) || song.vs[0];
+        close();
         if (await customConfirm('Eliminare la versione “' + label(v) + '”? Il suo testo andrà perso.', 'Elimina versione', 'Elimina')) {
           song.vs.splice(song.vs.indexOf(v), 1);
           song.vcur = song.vs[song.vs.length - 1].n;
-          close(); render();
+          render();
         }
       }, 'danger'));
   };
