@@ -580,12 +580,33 @@ function playerBar(s) {
   au.volume = 0.8;
   up.addEventListener('click', () => {
     actions.classList.remove('open');
-    const f = h('input', { type: 'file', accept: 'audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg' });
+    const f = h('input', {
+      type: 'file',
+      accept: '.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.aiff,.aif,.wma'
+    });
     f.addEventListener('change', async () => {
-      const file = f.files[0];
+      const file = f.files && f.files[0];
       if (!file) return;
-      try { const rev = uid() + uid(), old = s.audio && s.audio.rev; await idb.put('a:' + rev, file); s.audio = { name: file.name, rev }; if (old) idb.del('a:' + old).catch(() => {}); save(); setBlob(file); }
-      catch (e) { alert('Non riesco a salvare questa traccia (spazio insufficiente?).'); }
+
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      const allowed = ['mp3', 'wav', 'm4a', 'aac', 'flac', 'ogg', 'opus', 'aiff', 'aif', 'wma'];
+      if (!allowed.includes(ext) || (file.type && file.type.startsWith('video/'))) {
+        alert('Seleziona un file audio (MP3, WAV, M4A, AAC, FLAC, OGG, OPUS, AIFF o WMA). I video non sono supportati.');
+        return;
+      }
+
+      try {
+        const rev = uid() + uid();
+        const old = s.audio && s.audio.rev;
+        await idb.put('a:' + rev, file);
+        s.audio = { name: file.name, rev };
+        if (old) idb.del('a:' + old).catch(() => {});
+        save();
+        setBlob(file);
+      } catch (e) {
+        console.error('Errore caricamento audio:', e);
+        alert('Non riesco a salvare questa traccia. Controlla lo spazio disponibile sul dispositivo e riprova.');
+      }
     });
     f.click();
   });
