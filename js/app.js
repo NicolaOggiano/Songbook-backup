@@ -697,7 +697,7 @@ function lyrics(a) {
     const run = () => lookup(kind, inp.value, out, a, s, ta.value);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
     return { inp, run, el: h('section', { class: 'rbox' }, h('div', { class: 'lab' }, title),
-      h('div', { class: 'npr' }, inp, h('button', { class: 'btn sq', 'aria-label': 'Cerca ' + title, onclick: run }, '⌕')), out) };
+      h('div', { class: 'npr' }, inp, h('button', { class: 'btn sq', 'aria-label': 'Cerca ' + title, onclick: run }, h('span', { class: 'search-icon' }, '⌕'))), out) };
   };
   const bs = box('Sinonimi', 'syn'), br = box('Rime', 'rim');
   const grip = h('div', { class: 'grip', role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Ridimensiona i riquadri', tabindex: '0' });
