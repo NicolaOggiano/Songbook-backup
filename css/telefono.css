@@ -207,3 +207,163 @@ html, body, .app {
     touch-action: pan-y;
     overscroll-behavior: none;
 }
+
+
+/* TESTI — nuova organizzazione mobile */
+.lyr {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+.tb2 {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 32px 32px 36px;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px;
+}
+.tb2 select {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 40px;
+    padding: 0 7px;
+    font-size: .78rem;
+}
+.tb2 .back-lyrics {
+    width: 34px;
+    min-height: 38px;
+    padding: 0;
+    font-size: 1.3rem;
+}
+.tb2 .ib {
+    width: 32px;
+    height: 36px;
+    padding: 0;
+    font-size: .9rem;
+}
+.tb2 .new-version {
+    min-height: 36px;
+    padding: 0;
+    font-size: 1rem;
+}
+.sch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+}
+.sch .ghost {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: .76rem;
+}
+.sch .lab {
+    margin-left: auto;
+    font-size: .68rem;
+}
+.sch input {
+    width: 66px;
+    min-width: 55px;
+    flex: 0 1 76px;
+}
+.sch .sn {
+    min-width: 32px;
+    font-size: .7rem;
+    text-align: right;
+}
+.lbody {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+}
+.edwrap {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+}
+.hl, .ed {
+    padding: 18px 15px;
+    font-size: 15px;
+    line-height: 1.85;
+}
+.edwrap.g .hl, .edwrap.g .ed {
+    padding-left: 58px;
+}
+.gut {
+    width: 44px;
+    padding: 18px 7px 0 0;
+    font-size: 11px;
+    line-height: 1.85;
+}
+.gut div { height: 1.85em; }
+
+.dict-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 9px 12px;
+    border-top: 1px solid var(--border);
+}
+.dict-btn {
+    min-height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--side);
+    color: var(--text);
+    font-size: .85rem;
+    font-weight: 500;
+}
+.dict-btn:active,
+.lyr.dict-syn .dict-btn:first-child,
+.lyr.dict-rim .dict-btn:last-child {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.dict-scrim { display: none; }
+.rp { display: none; }
+.lyr.dict-open .dict-scrim {
+    display: block;
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    background: rgba(0,0,0,.48);
+}
+.lyr.dict-open .rp {
+    display: flex;
+    position: fixed;
+    z-index: 21;
+    left: 10px;
+    right: 10px;
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: min(48dvh, 390px);
+    min-height: 0;
+    padding: 10px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+}
+.lyr.dict-open.dict-syn .rbox:not(:first-child),
+.lyr.dict-open.dict-rim .rbox:not(:last-child) { display: none; }
+.lyr.dict-open .rbox {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 180px;
+    max-height: 100%;
+    padding: 12px;
+}
+.lyr.dict-open .rbox .npr input {
+    min-width: 0;
+    font-size: .85rem;
+}
+.lyr .grip { display: none; }
+.dict-bar + .plr {
+    padding: 8px 12px;
+    gap: 9px;
+}
+.plr .pname { max-width: 105px; }
