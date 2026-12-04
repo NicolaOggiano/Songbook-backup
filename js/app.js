@@ -711,13 +711,31 @@ vdel.addEventListener('click', async () => {
   const ew = h('div', { class: 'edwrap' + (S.showS ? ' g' : '') }, gut, pre, ta);
   const sb = h('button', { class: 'ghost' + (S.showS ? ' on' : ''), onclick: () => { S.showS = !S.showS; sb.classList.toggle('on', S.showS); ew.classList.toggle('g', S.showS); paint(); save(); } }, 'Sillabe');
   paint();
-  return h('div', { class: 'lyr' },
+  const lyr = h('div', { class: 'lyr' });
+  const dictScrim = h('div', { class: 'dict-scrim', onclick: () => lyr.classList.remove('dict-open', 'dict-syn', 'dict-rim') });
+  const dictButton = (label, tab) => h('button', {
+    class: 'dict-btn',
+    onclick: () => {
+      const same = lyr.classList.contains('dict-open') && lyr.classList.contains('dict-' + tab);
+      lyr.classList.toggle('dict-open', !same);
+      lyr.classList.toggle('dict-syn', !same && tab === 'syn');
+      lyr.classList.toggle('dict-rim', !same && tab === 'rim');
+      if (!same) (tab === 'syn' ? bs.inp : br.inp).focus({ preventScroll: true });
+    }
+  }, label);
+  const dictBar = h('div', { class: 'dict-bar' }, dictButton('Sinonimi', 'syn'), dictButton('Rime', 'rim'));
+  lyr.append(
     h('div', { class: 'tb2' },
-      h('button', { class: 'ghost', 'aria-label': 'Torna alla board', onclick: () => go('board') }, '‹'),
-      songSel, vers, vedit, vdel, h('button', { class: 'ghost', onclick: () => dup(), title: 'Duplica il testo attuale in una nuova versione' }, '+ Nuova versione'), rb, sb),
-    h('div', { class: 'sch' }, h('span', { class: 'lab' }, 'Gruppi mostrati'), range, sn),
+      h('button', { class: 'ghost back-lyrics', 'aria-label': 'Torna alla board', onclick: () => go('board') }, '‹'),
+      songSel, vers, vedit, vdel,
+      h('button', { class: 'ghost new-version', onclick: () => dup(), title: 'Crea una nuova versione dal testo attuale' }, '+')),
+    h('div', { class: 'sch' }, rb, sb, h('span', { class: 'lab' }, 'Gruppi'), range, sn),
     h('div', { class: 'lbody' }, ew, side),
-    playerBar(s));
+    dictBar,
+    playerBar(s),
+    dictScrim
+  );
+  return lyr;
 }
 
 /* ---------- immagini (salvate nel browser, in IndexedDB) ---------- */
