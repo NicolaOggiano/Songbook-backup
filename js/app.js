@@ -976,7 +976,6 @@ function concept(a) {
   }
 } };
   }
-  if (!item && a.pages.length && !(sel && sel.k)) { S.cref = { k: 'page', id: a.pages[0].id }; return concept(a); }
   const np = h('input', { placeholder: 'Titolo della nuova pagina…', 'aria-label': 'Titolo della nuova pagina', maxlength: 80 });
   const addp = () => {
     const t = np.value.trim();
@@ -995,7 +994,7 @@ function concept(a) {
       h('i', { class: 'd' + (so.concept ? ' on' : '') }), so.title)));
   let right;
   if (!item) {
-    right = h('div', { class: 'crb' }, h('p', { class: 'empty', style: 'white-space:normal' }, 'Crea una pagina per la storia dell’album, oppure scegli una canzone per scrivere il suo concept.'));
+    right = null;
   } else {
     let body;
     if (editing) {
@@ -1014,13 +1013,15 @@ function concept(a) {
       body = h('div', { class: 'crb' }, item.b || h('span', { class: 'rh' }, 'Ancora vuota. Premi Modifica per scrivere.'), gallery(item));
     }
     right = h('div', { class: 'cr' },
-      h('div', { class: 'crh' }, h('h2', {}, item.t),
+      h('div', { class: 'crh' },
+        h('button', { class: 'concept-back ib', 'aria-label': 'Torna ai concept', onclick: () => { S.cref = null; render(); } }, '‹'),
+        h('h2', {}, item.t),
         h('button', { class: 'ghost', onclick: () => addImages(item) }, '+ Immagine'),
 
         h('button', { class: 'ghost', onclick: item.del }, item.page ? 'Elimina' : 'Svuota')),
       body);
   }
-  return h('div', { class: 'conc' }, left, right);
+  return h('div', { class: 'conc' + (item ? ' concept-detail' : ' concept-list') }, left, right);
 }
 
 /* ---------- Google Drive: accesso e sincronizzazione ---------- */
