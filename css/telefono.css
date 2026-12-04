@@ -745,3 +745,36 @@ body:has(.lyr) .top > button:first-child { display:none !important; }
   color:var(--dim);
   font-size:.78rem;
 }
+
+/* Fix overflow input ricerca in Sinonimi e Rime */
+.lyr.dict-open .lbody > .rp,
+.lyr.dict-open .lbody > .rp > .rbox,
+.lyr.dict-open .lbody > .rp > .rbox .npr,
+.lyr.dict-open .lbody > .rp > .rbox .bx {
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+}
+.lyr.dict-open .lbody > .rp > .rbox .npr {
+  display:flex;
+  flex:0 1 auto;
+  align-items:stretch;
+  gap:8px;
+  overflow:hidden;
+}
+.lyr.dict-open .lbody > .rp > .rbox .npr input {
+  display:block;
+  flex:1 1 0%;
+  width:0;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.lyr.dict-open .lbody > .rp > .rbox .npr button {
+  flex:0 0 40px;
+  width:40px;
+  min-width:40px;
+  max-width:40px;
+  box-sizing:border-box;
+}
