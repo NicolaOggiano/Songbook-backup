@@ -995,7 +995,7 @@ function concept(a) {
       h('i', { class: 'd' + (so.concept ? ' on' : '') }), so.title)));
   let right;
   if (!item) {
-    right = h('div', { class: 'crb' }, h('p', { class: 'empty', style: 'white-space:normal' }, 'Crea una pagina per la storia dell’album, oppure scegli una canzone per scrivere il suo concept.'));
+    right = null;
   } else {
     let body;
     if (editing) {
