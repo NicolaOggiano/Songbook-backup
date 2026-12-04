@@ -1796,7 +1796,7 @@ function openSync() {
             onclick: () => syncNow()
           }, 'Sincronizza ora'),
           h('button', {
-            class: 'ghost',
+            class: 'ghost danger',
             onclick: () => {
               if (confirm('Uscire da Google? I dati restano su questo dispositivo e nel tuo spazio privato.')) {
                 close();
