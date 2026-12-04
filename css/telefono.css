@@ -844,3 +844,69 @@ body:has(.lyr) .top > button:first-child { display:none !important; }
   line-height:1;
   transform:translateY(-2px);
 }
+
+/* Dizionario come bottom sheet trascinabile */
+.lyr.dict-open .lbody > .rp {
+  top:auto;
+  left:0;
+  right:0;
+  bottom:0;
+  width:100%;
+  max-height:min(78dvh, 680px);
+  padding:8px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  border:1px solid var(--border);
+  border-bottom:0;
+  border-radius:20px 20px 0 0;
+  background:var(--panel);
+  box-shadow:0 -12px 40px rgba(0,0,0,.38);
+  overflow-x:hidden;
+  overflow-y:auto;
+  animation:dict-sheet-in .22s ease-out both;
+  will-change:transform;
+}
+@keyframes dict-sheet-in {
+  from { transform:translateY(100%); }
+  to { transform:translateY(0); }
+}
+.lyr.dict-open .dict-head {
+  display:flex;
+  flex:0 0 auto;
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+  min-height:0;
+  padding:0 0 10px;
+  border-bottom:1px solid var(--border);
+  touch-action:none;
+  cursor:grab;
+  user-select:none;
+}
+.lyr.dict-open .dict-head:active { cursor:grabbing; }
+.lyr.dict-open .dict-handle {
+  align-self:center;
+  width:38px;
+  height:4px;
+  margin:2px 0 3px;
+  border-radius:99px;
+  background:var(--dim);
+  opacity:.65;
+}
+.lyr.dict-open .dict-head-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:40px;
+}
+.lyr.dict-open .dict-head-row strong {
+  font-size:1.05rem;
+  font-weight:600;
+}
+.lyr.dict-open .dict-head-row .ib {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  min-height:36px;
+  padding:0;
+  font-size:1.5rem;
+}
