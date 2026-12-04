@@ -941,3 +941,20 @@ body:has(.lyr) .top > button:first-child { display:none !important; }
 .lyr.dict-open .dict-head-row .ib {
   touch-action:manipulation;
 }
+
+/* Fix drag: l'animazione di apertura non deve sovrascrivere transform */
+.lyr.dict-open .lbody > .rp {
+  animation:none !important;
+  transform:translate3d(0,var(--dict-drag-y,0px),0) !important;
+  transition:transform .22s ease-out;
+  will-change:transform;
+}
+.lyr.dict-open .lbody > .rp.dict-dragging {
+  transition:none !important;
+}
+.lyr.dict-open .dict-head,
+.lyr.dict-open .dict-handle {
+  touch-action:none !important;
+  -webkit-user-select:none;
+  user-select:none;
+}
