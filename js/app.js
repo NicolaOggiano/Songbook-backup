@@ -207,9 +207,7 @@ function shell() {
 
     song && S.view === 'lyrics' ? [
       h('span', { class: 'sl' }, '/'),
-      h('button', { class: 'song-version-trigger', onclick: () => openVersionMenu(song), 'aria-label': 'Gestisci versioni di ' + song.title },
-        h('strong', {}, song.title), h('span', { class: 'song-version-caret' }, '▾'),
-        h('small', {}, (() => { const v = song.vs && song.vs.find(x => x.n === song.vcur); return v ? (v.name || 'Versione ' + v.n) : 'Versione'; })())),
+      h('span', { style: 'color:var(--text)' }, song.title),
       h('span', { class: 'tag' }, stageLabel(song))
     ] : null,
 
@@ -797,7 +795,11 @@ vdel.addEventListener('click', async () => {
   }, label);
   const dictBar = h('div', { class: 'dict-bar' }, dictButton('Sinonimi', 'syn'), dictButton('Rime', 'rim'));
   lyr.append(
-    h('div', { class: 'tb2' }, songSel),
+    h('div', { class: 'tb2' },
+      h('button', { class: 'song-version-trigger', onclick: () => openVersionMenu(s), 'aria-label': 'Gestisci versioni di ' + s.title },
+        h('strong', {}, s.title),
+        h('span', { class: 'song-version-caret' }, '▾'),
+        h('small', {}, vname(cv())))),
     h('div', { class: 'sch' }, rb, sb, rimeControls),
     h('div', { class: 'lbody' }, ew, side),
     dictBar,
