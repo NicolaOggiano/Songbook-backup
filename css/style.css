@@ -1751,3 +1751,15 @@ input[type=range]:disabled {
 .sync-mdl .sync-close:active {
     background: var(--panel);
 }
+
+
+/* Pulsante di disconnessione */
+.sync-mdl .mrow button.danger {
+    background: rgba(217,67,67,.14);
+    color: #e58b91;
+    border: 1px solid rgba(217,67,67,.4);
+}
+.sync-mdl .mrow button.danger:hover {
+    background: rgba(217,67,67,.24);
+    border-color: rgba(217,67,67,.65);
+}
