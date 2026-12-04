@@ -783,31 +783,36 @@ vdel.addEventListener('click', async () => {
   side.prepend(dictHead);
   const dictScrim = h('div', { class: 'dict-scrim', onclick: closeDict });
 
-  // Chiusura del pannello con uno swipe verso il basso dalla maniglia/intestazione.
+  // Trascinamento reale del bottom sheet: segue il dito e si chiude superata la soglia.
   let dragStartY = 0, dragCurrentY = 0, draggingDict = false;
-  dictHead.addEventListener('pointerdown', e => {
+  const startDictDrag = e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    draggingDict = true;
     dragStartY = e.clientY;
     dragCurrentY = 0;
-    draggingDict = true;
-    side.style.transition = 'none';
-    dictHead.setPointerCapture(e.pointerId);
-  });
-  dictHead.addEventListener('pointermove', e => {
+    side.classList.add('dict-dragging');
+    side.style.setProperty('--dict-drag-y', '0px');
+    try { dictHead.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
+  };
+  const moveDictDrag = e => {
     if (!draggingDict) return;
     dragCurrentY = Math.max(0, e.clientY - dragStartY);
-    side.style.transform = 'translateY(' + dragCurrentY + 'px)';
-  });
+    side.style.setProperty('--dict-drag-y', dragCurrentY + 'px');
+  };
   const finishDictDrag = () => {
     if (!draggingDict) return;
     draggingDict = false;
-    side.style.transition = '';
-    if (dragCurrentY > 90) {
+    if (dragCurrentY > 85) {
       closeDict();
+    } else {
+      side.style.setProperty('--dict-drag-y', '0px');
     }
-    side.style.transform = '';
     dragCurrentY = 0;
+    side.classList.remove('dict-dragging');
   };
+  dictHead.addEventListener('pointerdown', startDictDrag);
+  dictHead.addEventListener('pointermove', moveDictDrag);
   dictHead.addEventListener('pointerup', finishDictDrag);
   dictHead.addEventListener('pointercancel', finishDictDrag);
   const dictButton = (label, tab) => h('button', {
