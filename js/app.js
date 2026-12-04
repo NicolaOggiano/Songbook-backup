@@ -207,7 +207,9 @@ function shell() {
 
     song && S.view === 'lyrics' ? [
       h('span', { class: 'sl' }, '/'),
-      h('span', { style: 'color:var(--text)' }, song.title),
+      h('button', { class: 'song-version-trigger', onclick: () => openVersionMenu(song), 'aria-label': 'Gestisci versioni di ' + song.title },
+        h('strong', {}, song.title), h('span', { class: 'song-version-caret' }, '▾'),
+        h('small', {}, (() => { const v = song.vs && song.vs.find(x => x.n === song.vcur); return v ? (v.name || 'Versione ' + v.n) : 'Versione'; })())),
       h('span', { class: 'tag' }, stageLabel(song))
     ] : null,
 
@@ -611,6 +613,60 @@ rm.addEventListener('click', async () => {
   return h('div', { class: 'plr' }, pp, tm, seek, vol, nm, actions);
 }
 
+/* ---------- menu versioni nel titolo ---------- */
+function openVersionMenu(song) {
+  if (!song.vs) {
+    song.vn = song.vn || 0;
+    song.vs = (song.versions || []).map(v => ({ n: v.n || ++song.vn, name: v.name || '', text: v.text }));
+    song.vs.push({ n: ++song.vn, name: '', text: song.lyrics || '' });
+    song.vcur = song.vs[song.vs.length - 1].n;
+    delete song.versions;
+  }
+  const label = v => v.name || 'Versione ' + v.n;
+  const overlay = h('div', { class: 'version-sheet-overlay', onclick: e => { if (e.target === overlay) overlay.remove(); } });
+  const sheet = h('div', { class: 'version-sheet' });
+  const close = () => overlay.remove();
+  const heading = h('div', { class: 'version-sheet-title' }, song.title);
+  const row = (txt, fn, cls = '') => h('button', { class: 'version-sheet-row ' + cls, onclick: fn }, txt);
+  const change = () => {
+    sheet.replaceChildren(heading,
+      h('div', { class: 'version-sheet-subtitle' }, 'Cambia versione'),
+      ...song.vs.map(v => row(label(v) + (v.n === song.vcur ? '  ✓' : ''), () => {
+        song.vcur = v.n;
+        S.song = song.id;
+        close();
+        render();
+      }, v.n === song.vcur ? 'selected' : '')),
+      row('Indietro', showMain));
+  };
+  const showMain = () => {
+    sheet.replaceChildren(heading,
+      row('+ Nuova versione', () => {
+        const current = song.vs.find(v => v.n === song.vcur) || song.vs[0];
+        const v = { n: ++song.vn, name: '', text: current ? current.text : song.lyrics || '' };
+        song.vs.push(v); song.vcur = v.n; close(); render();
+      }, 'accent'),
+      row('Cambia versione', change),
+      row('Rinomina', () => {
+        const v = song.vs.find(x => x.n === song.vcur) || song.vs[0];
+        const n = prompt('Nome della versione', label(v));
+        if (n !== null) { v.name = n.trim(); close(); render(); }
+      }),
+      row('Elimina versione', async () => {
+        if (song.vs.length < 2) { alert('Deve rimanere almeno una versione.'); return; }
+        const v = song.vs.find(x => x.n === song.vcur) || song.vs[0];
+        if (await customConfirm('Eliminare la versione “' + label(v) + '”? Il suo testo andrà perso.', 'Elimina versione', 'Elimina')) {
+          song.vs.splice(song.vs.indexOf(v), 1);
+          song.vcur = song.vs[song.vs.length - 1].n;
+          close(); render();
+        }
+      }, 'danger'));
+  };
+  showMain();
+  overlay.append(sheet);
+  document.body.append(overlay);
+}
+
 /* ---------- testi ---------- */
 function lyrics(a) {
   if (!a.songs.length) return h('div', { class: 'pad' }, h('p', { class: 'empty' }, 'Aggiungi una canzone dalla board per scrivere il suo testo.'));
@@ -741,10 +797,7 @@ vdel.addEventListener('click', async () => {
   }, label);
   const dictBar = h('div', { class: 'dict-bar' }, dictButton('Sinonimi', 'syn'), dictButton('Rime', 'rim'));
   lyr.append(
-    h('div', { class: 'tb2' },
-      h('button', { class: 'ghost back-lyrics', 'aria-label': 'Torna alla board', onclick: () => go('board') }, '‹'),
-      songSel, vers, vedit, vdel,
-      h('button', { class: 'ghost new-version', onclick: () => dup(), title: 'Crea una nuova versione dal testo attuale' }, '+')),
+    h('div', { class: 'tb2' }, songSel),
     h('div', { class: 'sch' }, rb, sb, rimeControls),
     h('div', { class: 'lbody' }, ew, side),
     dictBar,
