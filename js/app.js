@@ -559,8 +559,11 @@ function playerBar(s) {
   const tm = h('span', { class: 'ptime' }, '0:00 / 0:00');
   const vol = h('input', { class: 'pvol', type: 'range', min: 0, max: 100, value: 80, 'aria-label': 'Volume' });
   const nm = h('span', { class: 'pname' });
-  const up = h('button', { class: 'ghost' }, 'Carica traccia');
-  const rm = h('button', { class: 'ib', 'aria-label': 'Rimuovi la traccia', title: 'Rimuovi la traccia' }, '🗑');
+  const up = h('button', { class: 'track-action' }, 'Carica traccia');
+  const rm = h('button', { class: 'track-action danger', 'aria-label': 'Rimuovi la traccia', title: 'Rimuovi la traccia' }, 'Rimuovi traccia');
+  const note = h('button', { class: 'track-note', 'aria-label': 'Opzioni traccia', title: 'Opzioni traccia' }, '♫');
+  const actions = h('div', { class: 'track-actions' }, note, h('div', { class: 'track-menu' }, up, rm));
+  note.addEventListener('click', () => actions.classList.toggle('open'));
   const ui = () => {
     const has = !!url;
     pp.disabled = !has; seek.disabled = !has; rm.style.display = has ? '' : 'none';
@@ -585,6 +588,7 @@ function playerBar(s) {
   vol.addEventListener('input', () => { au.volume = vol.value / 100; });
   au.volume = 0.8;
   up.addEventListener('click', () => {
+    actions.classList.remove('open');
     const f = h('input', { type: 'file', accept: 'audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg' });
     f.addEventListener('change', async () => {
       const file = f.files[0];
@@ -595,6 +599,7 @@ function playerBar(s) {
     f.click();
   });
 rm.addEventListener('click', async () => {
+  actions.classList.remove('open');
   if (!await customConfirm('Rimuovere la traccia audio da “' + s.title + '”?', 'Rimuovi audio', 'Rimuovi')) return;
   try { await idb.del(akey()); } catch (e) {}
   delete s.audio;
@@ -603,7 +608,7 @@ rm.addEventListener('click', async () => {
 });
   idb.get(akey()).then(b => { if (b) setBlob(b); }).catch(() => {});
   ui();
-  return h('div', { class: 'plr' }, pp, tm, seek, vol, nm, up, rm);
+  return h('div', { class: 'plr' }, pp, tm, seek, vol, nm, actions);
 }
 
 /* ---------- testi ---------- */
@@ -714,7 +719,13 @@ vdel.addEventListener('click', async () => {
   const sb = h('button', { class: 'ghost' + (S.showS ? ' on' : ''), onclick: () => { S.showS = !S.showS; sb.classList.toggle('on', S.showS); ew.classList.toggle('g', S.showS); paint(); save(); } }, 'Sillabe');
   paint();
   const lyr = h('div', { class: 'lyr' });
-  const dictScrim = h('div', { class: 'dict-scrim', onclick: () => lyr.classList.remove('dict-open', 'dict-syn', 'dict-rim') });
+  const dictTitle = h('strong', {}, 'Sinonimi');
+  const closeDict = () => lyr.classList.remove('dict-open', 'dict-syn', 'dict-rim');
+  const dictHead = h('div', { class: 'dict-head' },
+    h('button', { class: 'ib', 'aria-label': 'Torna al testo', onclick: closeDict }, '‹'),
+    dictTitle);
+  side.prepend(dictHead);
+  const dictScrim = h('div', { class: 'dict-scrim', onclick: closeDict });
   const dictButton = (label, tab) => h('button', {
     class: 'dict-btn',
     onclick: () => {
@@ -722,7 +733,10 @@ vdel.addEventListener('click', async () => {
       lyr.classList.toggle('dict-open', !same);
       lyr.classList.toggle('dict-syn', !same && tab === 'syn');
       lyr.classList.toggle('dict-rim', !same && tab === 'rim');
-      if (!same) (tab === 'syn' ? bs.inp : br.inp).focus({ preventScroll: true });
+      if (!same) {
+        dictTitle.textContent = tab === 'syn' ? 'Sinonimi' : 'Rime';
+        (tab === 'syn' ? bs.inp : br.inp).focus({ preventScroll: true });
+      }
     }
   }, label);
   const dictBar = h('div', { class: 'dict-bar' }, dictButton('Sinonimi', 'syn'), dictButton('Rime', 'rim'));
