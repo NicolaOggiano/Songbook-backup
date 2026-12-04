@@ -746,66 +746,44 @@ body:has(.lyr) .top > button:first-child { display:none !important; }
   font-size:.78rem;
 }
 
-/* Fix overflow input ricerca in Sinonimi e Rime */
-.lyr.dict-open .lbody > .rp,
-.lyr.dict-open .lbody > .rp > .rbox,
-.lyr.dict-open .lbody > .rp > .rbox .npr,
-.lyr.dict-open .lbody > .rp > .rbox .bx {
-  box-sizing:border-box;
+
+/* Ricerca Sinonimi/Rime: riga a griglia, senza overflow */
+.lyr.dict-open .lbody > .rp > .rbox {
   width:100%;
   max-width:100%;
   min-width:0;
+  overflow-x:hidden;
 }
 .lyr.dict-open .lbody > .rp > .rbox .npr {
-  display:flex;
-  flex:0 1 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 40px;
   align-items:stretch;
   gap:8px;
-  overflow:hidden;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin:8px 0 10px;
+  overflow:visible;
 }
 .lyr.dict-open .lbody > .rp > .rbox .npr input {
   display:block;
-  flex:1 1 0%;
-  width:0;
+  grid-column:1;
+  width:100%;
   min-width:0;
   max-width:100%;
-  box-sizing:border-box;
+  margin:0;
 }
 .lyr.dict-open .lbody > .rp > .rbox .npr button {
-  flex:0 0 40px;
+  grid-column:2;
   width:40px;
   min-width:40px;
   max-width:40px;
-  box-sizing:border-box;
-}
-
-/* Fix definitivo: riga ricerca in griglia, senza overflow flex */
-.lyr.dict-open .lbody > .rp {
-  width:auto !important; left:0 !important; right:0 !important;
-  max-width:none !important; overflow-x:hidden !important;
-}
-.lyr.dict-open .lbody > .rp > .rbox {
-  width:100% !important; max-width:100% !important; min-width:0 !important;
-  flex:1 1 auto !important; overflow-x:hidden !important;
-}
-.lyr.dict-open .lbody > .rp > .rbox .npr {
-  display:grid !important;
-  grid-template-columns:minmax(0,1fr) 40px !important;
-  align-items:stretch !important; column-gap:8px !important;
-  width:100% !important; max-width:100% !important; min-width:0 !important;
-  overflow:visible !important;
-}
-.lyr.dict-open .lbody > .rp > .rbox .npr input {
-  display:block !important; grid-column:1 !important;
-  width:100% !important; min-width:0 !important; max-width:100% !important;
-  margin:0 !important;
-}
-.lyr.dict-open .lbody > .rp > .rbox .npr button {
-  display:grid !important; grid-column:2 !important;
-  width:40px !important; min-width:40px !important; max-width:40px !important;
-  margin:0 !important; padding:0 !important;
+  margin:0;
+  padding:0;
 }
 .lyr.dict-open .lbody > .rp > .rbox .bx {
-  width:100% !important; max-width:100% !important; min-width:0 !important;
+  width:100%;
+  max-width:100%;
+  min-width:0;
   overflow-wrap:anywhere;
 }
