@@ -914,3 +914,30 @@ body:has(.lyr) .top > button:first-child { display:none !important; }
 .lyr.dict-open .lbody > .rp {
   transition:transform .2s ease-out;
 }
+
+/* Bottom sheet dizionario: altezza stabile a 3/4 schermo e trascinamento visibile */
+.lyr.dict-open .lbody > .rp {
+  top:auto !important;
+  bottom:0 !important;
+  left:0 !important;
+  right:0 !important;
+  height:75dvh !important;
+  max-height:75dvh !important;
+  min-height:0 !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  transform:translate3d(0,var(--dict-drag-y,0px),0);
+  transition:transform .22s ease-out;
+  touch-action:pan-y;
+}
+.lyr.dict-open .lbody > .rp.dict-dragging {
+  transition:none !important;
+  user-select:none;
+}
+.lyr.dict-open .dict-head {
+  flex:0 0 auto;
+  touch-action:none;
+}
+.lyr.dict-open .dict-head-row .ib {
+  touch-action:manipulation;
+}
