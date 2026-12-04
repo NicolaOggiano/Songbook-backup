@@ -205,11 +205,7 @@ function shell() {
     h('button', { class: 'ib', 'aria-label': 'Tutti gli album', onclick: () => go('picker') }, '‹'),
     sel,
 
-    song && S.view === 'lyrics' ? [
-      h('span', { class: 'sl' }, '/'),
-      h('span', { style: 'color:var(--text)' }, song.title),
-      h('span', { class: 'tag' }, stageLabel(song))
-    ] : null,
+
 
 
 
