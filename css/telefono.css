@@ -787,3 +787,24 @@ body:has(.lyr) .top > button:first-child { display:none !important; }
   min-width:0;
   overflow-wrap:anywhere;
 }
+
+/* Focus compatto per il campo di ricerca Sinonimi/Rime */
+.lyr.dict-open .lbody > .rp > .rbox .npr input {
+  height:40px;
+  min-height:40px;
+  max-height:40px;
+  padding:0 10px;
+  box-sizing:border-box;
+}
+.lyr.dict-open .lbody > .rp > .rbox .npr input:focus,
+.lyr.dict-open .lbody > .rp > .rbox .npr input:focus-visible {
+  outline:1px solid var(--accent);
+  outline-offset:0;
+  box-shadow:none;
+}
+.lyr.dict-open .lbody > .rp > .rbox .npr button {
+  height:40px;
+  min-height:40px;
+  max-height:40px;
+  align-self:stretch;
+}
