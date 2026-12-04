@@ -2,8 +2,11 @@
 body { overflow: auto; }
 .app {
     grid-template-columns: 1fr;
-    grid-template-rows: 40px 1fr 56px;
+    grid-template-rows: 52px 1fr 56px;
     height: 100dvh;
+}
+.top {
+    padding: 6px 14px;
 }
 .top { grid-column: 1; grid-row: 1; }
 .main { grid-column: 1; grid-row: 2; }
