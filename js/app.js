@@ -612,7 +612,7 @@ rm.addEventListener('click', async () => {
 }
 
 /* ---------- menu versioni nel titolo ---------- */
-function openVersionMenu(song) {
+function openVersionMenu(song, songs = [song]) {
   if (!song.vs) {
     song.vn = song.vn || 0;
     song.vs = (song.versions || []).map(v => ({ n: v.n || ++song.vn, name: v.name || '', text: v.text }));
@@ -637,8 +637,19 @@ function openVersionMenu(song) {
       }, v.n === song.vcur ? 'selected' : '')),
       row('Indietro', showMain));
   };
+  const changeSong = () => {
+    sheet.replaceChildren(heading,
+      h('div', { class: 'version-sheet-subtitle' }, 'Cambia canzone'),
+      ...songs.map(item => row(item.title + (item.id === song.id ? '  ✓' : ''), () => {
+        S.song = item.id;
+        close();
+        render();
+      }, item.id === song.id ? 'selected' : '')),
+      row('Indietro', showMain));
+  };
   const showMain = () => {
     sheet.replaceChildren(heading,
+      row('Cambia canzone', changeSong),
       row('+ Nuova versione', () => {
         const current = song.vs.find(v => v.n === song.vcur) || song.vs[0];
         const v = { n: ++song.vn, name: '', text: current ? current.text : song.lyrics || '' };
@@ -847,7 +858,7 @@ vdel.addEventListener('click', async () => {
   const dictBar = h('div', { class: 'dict-bar' }, dictButton('Sinonimi', 'syn'), dictButton('Rime', 'rim'));
   lyr.append(
     h('div', { class: 'tb2' },
-      h('button', { class: 'song-version-trigger', onclick: () => openVersionMenu(s), 'aria-label': 'Gestisci versioni di ' + s.title },
+      h('button', { class: 'song-version-trigger', onclick: () => openVersionMenu(s, a.songs), 'aria-label': 'Cambia canzone o gestisci versioni di ' + s.title },
         h('strong', {}, s.title),
         h('span', { class: 'song-version-caret' }, '▾'),
         h('small', {}, vname(cv())))),
