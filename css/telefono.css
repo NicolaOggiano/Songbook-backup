@@ -838,3 +838,9 @@ body:has(.lyr) .top > button:first-child { display:none !important; }
 .lyr.dict-open .lbody > .rp > .rbox .npr button {
   transform:translateY(-1px);
 }
+
+.lyr.dict-open .lbody > .rp > .rbox .npr button .search-icon {
+  display:block;
+  line-height:1;
+  transform:translateY(-2px);
+}
