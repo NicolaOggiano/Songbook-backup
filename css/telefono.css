@@ -830,3 +830,11 @@ html, body, .app {
 .lyr.dict-open.dict-rim .lbody > .rp > .rbox:nth-child(2) {
   display: none;
 }
+
+/* Il pannello attivo resta visibile dopo aver nascosto l'altro */
+.lyr.dict-open.dict-syn .lbody > .rp > .rbox:nth-child(2) {
+  display: flex !important;
+}
+.lyr.dict-open.dict-rim .lbody > .rp > .rbox:nth-child(4) {
+  display: flex !important;
+}
