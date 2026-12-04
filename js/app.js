@@ -188,18 +188,13 @@ function shell() {
     NAV.map(([k, ic, l]) => h('button', { class: 'ni' + (S.view === k ? ' on' : ''), onclick: () => go(k) }, h('span', { class: 'ic' }, ic), l)),
   );
 
-  const sel = h('select', {
+  const sel = h('button', {
     class: 'asel',
-    'aria-label': 'Cambia album',
-    style: 'width:' + (a.name.length + 4) + 'ch;min-width:90px',
-    onchange: e => {
-      S.album = e.target.value;
-      S.song = null;
-      render();
-    }
-  },
-    S.albums.map(x => h('option', { value: x.id, selected: x.id === a.id }, x.name))
-  );
+    type: 'button',
+    'aria-label': 'Tutti gli album',
+    style: 'width:' + (a.name.length + 4) + 'ch;min-width:90px;appearance:none;text-align:left;cursor:pointer',
+    onclick: () => go('picker')
+  }, a.name);
 
   const top = h('div', { class: 'top' },
     h('button', { class: 'ib', 'aria-label': 'Tutti gli album', onclick: () => go('picker') }, '‹'),
