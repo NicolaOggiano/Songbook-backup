@@ -1766,7 +1766,10 @@ function openSync() {
   const draw = () => {
     const signed = !!(S.g && S.g.signed);
     const kids = [
-      h('h2', {}, 'Sincronizzazione con Google Drive')
+      h('div', { class: 'sync-head' },
+        h('h2', {}, 'Sincronizzazione con Google Drive'),
+        h('button', { class: 'sync-close', 'aria-label': 'Chiudi', onclick: close }, '×')
+      )
     ];
 
     if (!cidNow() && !window.__TAURI__?.opener?.openUrl) {
@@ -1818,18 +1821,9 @@ function openSync() {
       );
     }
 
-    kids.push(
-      h('div', { class: 'mrow' },
-        h('button', {
-          class: 'ghost',
-          onclick: close
-        }, 'Chiudi')
-      )
-    );
-
     ov.replaceChildren(
       h('div', {
-        class: 'mdl',
+        class: 'mdl sync-mdl',
         role: 'dialog',
         'aria-label': 'Sincronizzazione'
       }, kids)
