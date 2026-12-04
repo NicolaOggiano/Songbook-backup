@@ -826,3 +826,15 @@ body:has(.lyr) .top > button:first-child { display:none !important; }
   line-height:1;
   padding:0;
 }
+
+/* Corregge l'ottica della lente: il glifo ⌕ ha una baseline visiva bassa */
+.lyr.dict-open .lbody > .rp > .rbox .npr button {
+  line-height:1;
+}
+.lyr.dict-open .lbody > .rp > .rbox .npr button::first-letter {
+  position:relative;
+  top:-2px;
+}
+.lyr.dict-open .lbody > .rp > .rbox .npr button {
+  transform:translateY(-1px);
+}
